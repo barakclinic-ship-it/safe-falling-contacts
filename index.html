@@ -109,7 +109,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <label class="w">נוסח ההודעה <span style="color:var(--mute)">· {שם} = שם פרטי, {שם מלא} = שם ושם משפחה</span><textarea id="w_txt" style="min-height:120px"></textarea></label>
     <div class="w" id="w_prev" style="background:var(--soft);border-radius:6px;padding:10px 12px;font-size:14px;white-space:pre-wrap"></div>
     <div class="w" id="w_info" style="font-size:13px;color:var(--mute)"></div>
-    <div class="w" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn k" type="button" id="w_all">שליחה לכולם</button><span id="w_step" style="font-size:13px;color:var(--mute)"></span></div>
+    <div class="w" id="w_auto" style="border:1px solid var(--ink);border-radius:6px;padding:10px 12px;display:none">
+      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
+        <label>כמה לשלוח<input id="w_n" type="number" min="1" max="500" value="100" style="width:90px"></label>
+        <label>השהייה בשניות, מ־<input id="w_min" type="number" min="10" value="30" style="width:80px"></label>
+        <label>עד<input id="w_max" type="number" min="10" value="90" style="width:80px"></label>
+        <button class="btn k" type="button" id="w_go">שליחה אוטומטית</button>
+        <button class="btn" type="button" id="w_stop">עצירה</button>
+      </div>
+      <div id="w_prog" style="font-size:13px;margin-top:8px"></div>
+    </div>
+    <div class="w" id="w_noext" style="font-size:13px;color:var(--mute);display:none">לשליחה אוטומטית צריך להתקין את התוסף לכרום "SFC שליחה אישית לוואטסאפ" ולהשאיר את וואטסאפ ווב מחובר.</div>
+    <div class="w" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" id="w_all">ידני: אחד אחרי השני</button><span id="w_step" style="font-size:13px;color:var(--mute)"></span></div>
     <div class="w" style="max-height:38vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px"><table class="imt" id="w_tb"></table></div>
   </div>
 </dialog>
@@ -493,7 +504,7 @@ function waBuild(){
   const ok=sel.filter(p=>norm(p.phone).length>=9),miss=sel.length-ok.length;
   $('#w_prev').textContent=ok[0]?fill(t,ok[0]):fill(t,{name:'דנה כהן'});
   $('#w_info').textContent=`${ok.length} אנשים עם טלפון`+(miss?` · ${miss} בלי טלפון (לא ברשימה)`:'')+' · לחיצה על "שליחה" פותחת וואטסאפ עם ההודעה מוכנה, ומסמנת "הוזמן".';
-  waQ=ok.filter(p=>!p.invited);waI=0;waStep();
+  waQ=ok.filter(p=>!p.invited);waI=0;waStep();if(typeof extUI==='function')extUI();
   $('#w_tb').innerHTML='<tr><th>שם</th><th>טלפון</th><th></th></tr>'+ok.map(p=>`<tr><td>${esc(p.name)}</td><td class="ph">${esc(fmt(p.phone,'il'))}</td><td><a class="wa-go${p.invited?' done':''}" target="sfc-wa" rel="noopener" data-id="${esc(p.id)}" href="${waUrl(p,t)}">${p.invited?'נשלח ✓':'שליחה'}</a></td></tr>`).join('');
 }
 $('#waBtn').addEventListener('click',()=>{
@@ -506,7 +517,7 @@ let wt;$('#w_txt').addEventListener('input',()=>{clearTimeout(wt);wt=setTimeout(
 function waStep(){const b=$('#w_all');
   if(!waQ.length){b.disabled=true;b.textContent='שליחה לכולם';$('#w_step').textContent='אין למי לשלוח';return}
   b.disabled=false;
-  if(waI===0){b.textContent=`שליחה לכולם (${waQ.length})`;$('#w_step').textContent='כל לחיצה פותחת את הצ׳אט הבא באותה לשונית של וואטסאפ. שם לוחצים Enter לשליחה.';return}
+  if(waI===0){b.textContent=`ידני: אחד אחרי השני (${waQ.length})`;$('#w_step').textContent='כל לחיצה פותחת את הצ׳אט הבא באותה לשונית של וואטסאפ. שם לוחצים Enter לשליחה.';return}
   if(waI>=waQ.length){b.textContent='סיימנו ✓';b.disabled=true;$('#w_step').textContent=`נפתחו ${waQ.length} הודעות`;return}
   b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא';}
 $('#w_all').addEventListener('click',()=>{
@@ -518,6 +529,37 @@ $('#w_all').addEventListener('click',()=>{
   if(waI<waQ.length){const b=$('#w_all');b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא'}else waStep();
 });
 $('#w_tb').addEventListener('click',e=>{const a=e.target.closest('.wa-go');if(!a)return;const p=people.get(a.dataset.id);a.classList.add('done');a.textContent='נשלח ✓';if(p&&!p.invited)save({...p,invited:true},`${p.name} סומן/ה "הוזמן"`)});
+
+/* automatic sending via the Chrome extension (it does the clicking in WhatsApp Web) */
+let EXT=false,extState=null;
+const toExt=o=>window.postMessage({src:'sfc-page',...o},location.origin);
+function extUI(){
+  $('#w_auto').style.display=EXT?'block':'none';$('#w_noext').style.display=EXT?'none':'block';
+  const st=extState,pr=$('#w_prog');if(!EXT)return;
+  if(waQ.length){$('#w_n').max=waQ.length;if(+$('#w_n').value>waQ.length||!+$('#w_n').value)$('#w_n').value=Math.min(100,waQ.length)}
+  if(!st){pr.textContent=`${waQ.length} ממתינים. השליחה רצה בלשונית של וואטסאפ ווב – אפשר להמשיך לעבוד, רק לא לסגור אותה ולא לכבות את המחשב.`;$('#w_stop').disabled=true;$('#w_go').disabled=!waQ.length;return}
+  const okN=st.results.filter(r=>r.ok).length,bad=st.results.filter(r=>!r.ok);
+  pr.innerHTML=(st.running?`רץ: ${st.i}/${st.queue.length} · נשלחו ${okN}`:`הסתיים/נעצר: נשלחו ${okN} מתוך ${st.queue.length}`)+(bad.length?`<br>לא נשלחו: ${bad.map(r=>esc(r.name)+' ('+esc(r.why)+')').join(' · ')}`:'');
+  $('#w_stop').disabled=!st.running;$('#w_go').disabled=st.running||!waQ.length;
+}
+function extSync(st){
+  extState=st;if(!st)return extUI();
+  for(const r of st.results||[]){if(!r.ok)continue;const p=people.get(r.id);if(p&&!p.invited)save({...p,invited:true},`${p.name}: ההודעה נשלחה`)}
+  extUI();
+}
+window.addEventListener('message',e=>{if(e.source!==window||!e.data||e.data.src!=='sfc-ext')return;
+  if(e.data.type==='ready'){EXT=true;extSync(e.data.state)}
+  if(e.data.type==='state'){EXT=true;extSync(e.data.state)}});
+toExt({type:'hello'});
+$('#w_go').addEventListener('click',()=>{
+  const n=Math.min(waQ.length,Math.max(1,+$('#w_n').value||1)),mn=Math.max(10,+$('#w_min').value||30),mx=Math.max(mn,+$('#w_max').value||90);
+  const t=$('#w_txt').value;
+  const queue=waQ.slice(0,n).map(p=>({id:p.id,name:p.name,phone:fmt(p.phone,'intl'),text:fill(t,p)}));
+  if($('#w_go').dataset.sure!=='1'){$('#w_go').dataset.sure='1';$('#w_go').textContent=`ללחוץ שוב: לשלוח ל־${queue.length}`;setTimeout(()=>{$('#w_go').dataset.sure='';$('#w_go').textContent='שליחה אוטומטית'},5000);return}
+  $('#w_go').dataset.sure='';$('#w_go').textContent='שליחה אוטומטית';
+  toExt({type:'start',queue,min:mn,max:mx});toast(`השליחה התחילה: ${queue.length} הודעות`);
+});
+$('#w_stop').addEventListener('click',()=>{toExt({type:'stop'});toast('השליחה נעצרה')});
 
 /* boot */
 render();
