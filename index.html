@@ -119,11 +119,11 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <form method="dialog" id="cnF" novalidate>
     <div class="dh"><h2 id="cnT">חיבור לגיליון</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
     <div class="db">
-      <label class="w">כתובת ה־Web app (מסתיימת ב־/exec)<input id="c_url" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <input id="c_url" type="hidden">
       <label>סיסמה משותפת<input id="c_key" type="password" dir="ltr" autocomplete="off"></label>
       <label>מי אני<select id="c_by"><option value="">בחירה</option><option>ברק</option><option>עמית</option><option>טופז</option></select></label>
       <div class="err" id="cnErr"></div>
-      <div class="w" style="font-size:13px;color:var(--mute)">נשמר רק בדפדפן הזה. אפשר גם לשלוח קישור עם הפרטים: <span dir="ltr">#u=…&amp;k=…</span></div>
+      <div class="w" style="font-size:13px;color:var(--mute)">נשמר בדפדפן הזה, כך שצריך להזין רק פעם אחת בכל מכשיר.</div>
     </div>
     <div class="df"><span></span><button class="btn k" type="submit">חיבור</button></div>
   </form>
@@ -195,9 +195,11 @@ $('#board').addEventListener('drop',e=>{const col=e.target.closest('.col');if(!c
 $('#board').addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){openPhones(cp.dataset.cp);return}const c=e.target.closest('.card');if(c)openEd(c.dataset.id)});
 
 /* storage: Google Sheet via Apps Script */
-let CFG={u:'',k:'',by:''};
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzusXwX-s4gJRUCto084FX8CunAM7m3xoyU948n661h5uise1bZHRReFo_r17hCcIdtfQ/exec';
+let CFG={u:SCRIPT_URL,k:'',by:''};
 try{CFG={...CFG,...JSON.parse(localStorage.getItem('sfc-cfg')||'{}')}}catch(e){}
-(()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')){CFG.u=h.get('u');CFG.k=h.get('k')||CFG.k;try{localStorage.setItem('sfc-cfg',JSON.stringify(CFG))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+CFG.u=SCRIPT_URL;
+(()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('k')){CFG.k=h.get('k');try{localStorage.setItem('sfc-cfg',JSON.stringify(CFG))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
 let pending=0;
 function apply(d){
   if(!d||!d.ok){if(d&&d.error==='key'){status('הסיסמה לא נכונה. לחצו על "חיבור".');canWrite=false}else status('שגיאה מהגיליון.');return false}
@@ -294,17 +296,17 @@ $('#xlsx').addEventListener('click',async()=>{
 });
 
 /* connect */
-function openCn(){$('#c_url').value=CFG.u;$('#c_key').value=CFG.k;$('#c_by').value=CFG.by;$('#cnErr').textContent='';$('#cn').showModal()}
+function openCn(){$('#c_url').value=CFG.u;$('#c_key').value=CFG.k;$('#c_by').value=CFG.by;$('#cnErr').textContent='';$('#cn').showModal();setTimeout(()=>$('#c_key').focus(),50)}
 $('#setup').addEventListener('click',openCn);
-$('#cnF').addEventListener('submit',e=>{e.preventDefault();const u=$('#c_url').value.trim();
-  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){$('#cnErr').textContent='הכתובת צריכה להתחיל ב־https://script.google.com';return}
+$('#cnF').addEventListener('submit',e=>{e.preventDefault();const u=SCRIPT_URL;
+  if(!$('#c_key').value){$('#cnErr').textContent='נא להזין סיסמה';return}
   if(!$('#c_by').value){$('#cnErr').textContent='נא לבחור מי את/ה';return}
   CFG={u,k:$('#c_key').value,by:$('#c_by').value.trim()};try{localStorage.setItem('sfc-cfg',JSON.stringify(CFG))}catch(e){}
   $('#cn').close();status('טוען…');load()});
 
 /* boot */
 render();
-if(!CFG.u){status('לא מחובר לגיליון. לחצו על "חיבור".');openCn()}else{status('טוען…');load()}
+if(!CFG.k){status('צריך להזין סיסמה. לחצו על "חיבור".');openCn()}else{status('טוען…');load()}
 setInterval(()=>{if(!document.hidden&&!$('#ed').open&&!$('#ph').open)load()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
 }
