@@ -94,7 +94,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="tiles" id="tiles"></div>
 </main>
 <section class="pv" id="pv" hidden aria-live="polite">
-  <div class="pvh"><h2 id="pvT"></h2><button class="btn" type="button" id="pvAdd">+ איש קשר כאן</button><button class="btn" type="button" id="pvPh">טלפונים</button><button class="x" type="button" id="pvX" aria-label="סגירה">✕</button></div>
+  <div class="pvh"><h2 id="pvT"></h2><button class="btn" type="button" id="pvAdd">+ איש קשר כאן</button><button class="btn" type="button" id="pvPh">טלפונים</button><button class="btn" type="button" id="pvDel">מחיקת מאגר</button><button class="x" type="button" id="pvX" aria-label="סגירה">✕</button></div>
   <div class="list" id="pvL"></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
@@ -212,7 +212,7 @@ function render(){
   if(q||openPool){
     const items=q?list():list().filter(p=>poolOf(p)===openPool);
     $('#pvT').innerHTML=(q?'תוצאות חיפוש':esc(openPool))+`<small>${items.length}</small>`;
-    $('#pvAdd').hidden=!!q;$('#pvPh').hidden=!!q;
+    $('#pvAdd').hidden=!!q;$('#pvPh').hidden=!!q;$('#pvDel').hidden=!!q;resetDel();
     $('#pvL').innerHTML=items.length?items.map(card).join(''):'<span class="empty">'+(q?'לא נמצא':'אין עדיין אנשים במאגר הזה')+'</span>';
     pv.hidden=false;
   }else pv.hidden=true;
@@ -259,6 +259,18 @@ $('#pvL').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)op
 $('#pvX').addEventListener('click',()=>{openPool=null;$('#q').value='';render()});
 $('#pvAdd').addEventListener('click',()=>openEd(null));
 $('#pvPh').addEventListener('click',()=>openPhones(openPool||''));
+function resetDel(){const b=$('#pvDel');b.dataset.sure='';b.textContent='מחיקת מאגר';b.disabled=false}
+$('#pvDel').addEventListener('click',async()=>{
+  const pl=openPool,b=$('#pvDel');if(!pl||pl===pools[0])return;
+  const inIt=[...people.values()].filter(p=>poolOf(p)===pl);
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=inIt.length?`ללחוץ שוב: ${inIt.length} יעברו ל${pools[0]}`:'ללחוץ שוב למחיקה';return}
+  b.disabled=true;b.textContent='מוחק…';
+  let ok=true;
+  for(const p of inIt){const doc={...p,pool:pools[0]};people.set(p.id,doc);const d=await api({action:'upsert',person:doc});if(!d||!d.ok){ok=false;break}}
+  if(!ok){toast('המחיקה נעצרה. נסו שוב.',true);resetDel();return}
+  pools=pools.filter(x=>x!==pl);openPool=null;await savePools();
+  toast(`המאגר "${pl}" נמחק`+(inIt.length?` ו־${inIt.length} עברו ל${pools[0]}`:''));
+});
 /* toast */
 let tt;function toast(msg,err){const t=$('#toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
 /* zoom */
