@@ -64,6 +64,7 @@ function doGet(e) {
 function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'json' }); }
+  if (b.action === 'survey') return out_(survey_(b)); // public: anyone with the homework page can answer
   if ((b.key || '') !== key_()) return out_({ ok: false, error: 'key' });
   if (b.action === 'bookAdd') { const lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(Object.assign({ ok: true }, bookAdd_(b.entries))); } finally { lk.releaseLock(); } }
   if (b.action === 'bookClear') { bookFile_().setContent('[]'); return out_({ ok: true, total: 0 }); }
@@ -136,3 +137,26 @@ function lookup_(name){
 
 /* להרצה פעם אחת מהעורך: מאשר גישה לדרייב לספר הטלפונים */
 function authorizeDrive(){ const f=bookFile_(); f.setContent(f.getBlob().getDataAsString('UTF-8')||'[]'); Logger.log('ספר טלפונים: '+f.getName()); }
+
+/* ───────── homework questionnaire (public, append-only) ───────── */
+const SURVEY = 'שאלון';
+const SURVEY_COLS = ['תאריך','שם','טלפון','מקצוע / תחום','איזור','כמה נוגע (1-5)','כמה נוגע','למה','האם יעסוק בזה','מה יכול לתרום','פירוט תרומה','קורס מדריכים','פורמט מועדף','נפילה בטוחה דרך התחום שלי','מה הפתיע','מה יכול לעצור','מי עוד צריך להיות בקהילה','ריטריט'];
+function survey_(b) {
+  const f = b.data || {};
+  if (b.hp) return { ok: true };                       // bots fill the hidden field
+  const t = (v, n) => String(v == null ? '' : v).slice(0, n || 2000);
+  const j = v => (Array.isArray(v) ? v : []).map(x => t(x, 80)).join(', ');
+  if (!t(f.name, 80).trim()) return { ok: false, error: 'name' };
+  const lock = LockService.getScriptLock(); lock.waitLock(20000);
+  try {
+    const ss = SpreadsheetApp.getActive();
+    let sh = ss.getSheetByName(SURVEY);
+    if (!sh) { sh = ss.insertSheet(SURVEY); sh.appendRow(SURVEY_COLS); sh.setFrozenRows(1); sh.setRightToLeft(true); }
+    const touch = Array.isArray(f.touch) ? t(f.touch[0], 40) : '';
+    const n = ['כמעט לא','מעט','בינוני','הרבה','מאוד, זה אישי'].indexOf(touch) + 1;
+    const phone = t(f.phone, 30);
+    sh.appendRow([new Date(), t(f.name, 80), phone ? "'" + phone : '', t(f.prof, 120), t(f.city, 80), n || '', touch, t(f.story),
+      j(f.engage), j(f.give), t(f.giveTxt), j(f.course), t(f.fmt, 80), t(f.idea), t(f.insight), t(f.block), t(f.who), (f.retreat || []).length ? 'כן' : '']);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}

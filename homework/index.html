@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>שיעורי בית בין הזומים · קהילת נפילה בטוחה</title>
+<meta name="description" content="שיעורי בית בין זום 1 לזום 2 של קהילת נפילה בטוחה ישראל: מאמרים, סרטונים ושאלון קצר.">
+<meta property="og:title" content="שיעורי בית בין הזומים · קהילת נפילה בטוחה">
+<meta property="og:description" content="קריאה, צפייה ושאלון קצר לפני זום 2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5f5f5f;--line:#e3e3e3;--soft:#f6f6f6;--ok:#111}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.15;margin:0}
+a{color:var(--ink)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+header{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
+.kick{font-size:14px;color:var(--mute);letter-spacing:.02em}
+header h1{font-size:clamp(34px,6vw,54px);margin:6px 0 10px}
+header p{font-size:18px;max-width:62ch;margin:0}
+.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.steps a{border:1px solid var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500}
+.steps a b{font-family:"Secular One";font-weight:400}
+
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
+.track{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.bar span{font-size:14px;color:var(--mute);white-space:nowrap}
+
+section{padding:46px 0 6px}
+.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.sh .n{font-family:"Secular One";font-size:46px;line-height:1}
+.sh h2{font-size:clamp(26px,4vw,34px)}
+.intro{color:var(--mute);max-width:70ch;margin:0 0 20px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
+.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
+.card.done{background:var(--soft);border-color:var(--ink)}
+.card h3{font-size:19px}
+.tag{font-size:12.5px;font-weight:700;border:1px solid var(--ink);border-radius:99px;padding:1px 10px;align-self:flex-start}
+.src{font-size:13.5px;color:var(--mute)}
+.card p{margin:0;font-size:15.5px}
+.row{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:8px;flex-wrap:wrap}
+.go{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-weight:500}
+.chk input{width:20px;height:20px;accent-color:#111}
+.note{border-right:3px solid var(--ink);background:var(--soft);padding:12px 16px;margin-top:16px;max-width:80ch}
+
+.formwrap{border-top:2px solid var(--ink);margin-top:48px;padding:46px 0 60px}
+form{max-width:740px}
+fieldset{border:0;margin:0 0 26px;padding:0}
+legend{font-family:"Secular One";font-size:21px;margin-bottom:8px;padding:0}
+label.f{display:block;font-weight:500;margin:12px 0 6px}
+input[type=text],input[type=tel],textarea,select{width:100%;padding:11px 12px;border:1px solid #bdbdbd;border-radius:8px;background:#fff;color:var(--ink);min-height:44px}
+textarea{min-height:86px;resize:vertical}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:inline-flex;align-items:center;gap:8px;border:1px solid #bdbdbd;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;background:#fff}
+.opts label:has(input:checked){border-color:var(--ink);background:var(--soft);font-weight:500}
+.opts input{width:18px;height:18px;accent-color:#111}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.scale label{flex-direction:column;justify-content:center;gap:0;text-align:center;font-size:14px}
+.scale label b{font-family:"Secular One";font-weight:400;font-size:20px}
+@media(max-width:560px){.scale{grid-template-columns:repeat(5,1fr);gap:4px}.scale label{padding:6px 2px;font-size:12px}}
+.err{color:#b3261e;font-size:14px;font-weight:500;min-height:1em;margin-top:4px}
+.hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.btn{border:0;border-radius:8px;padding:12px 22px;font-weight:700;min-height:48px;cursor:pointer;background:var(--ink);color:#fff}
+.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:default}
+#done{display:none;border:2px solid var(--ink);border-radius:12px;padding:22px;margin-top:10px;max-width:740px}
+#done h3{font-size:26px;margin-bottom:6px}
+#fallback{display:none;margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:16px}
+#fallback pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--soft);padding:12px;border-radius:8px;max-height:300px;overflow:auto}
+.acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.acts a{text-decoration:none;display:inline-flex;align-items:center}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="kick">קהילת נפילה בטוחה ישראל · בין זום 1 לזום 2</div>
+  <h1>שיעורי בית לשבוע הקרוב</h1>
+  <p>שלושה חלקים, בערך שעה וחצי בסך הכול: קוראים, צופים ועונים על שאלון קצר. בזום 2 הבמה שלכם: מה ראיתם, מה זה עשה לכם ומה אתם רוצים לתת.</p>
+  <nav class="steps" aria-label="חלקים">
+    <a href="#read"><b>1</b> קריאה · 30–45 דק׳</a>
+    <a href="#watch"><b>2</b> צפייה · 30–40 דק׳</a>
+    <a href="#form"><b>3</b> שאלון · 5–8 דק׳</a>
+  </nav>
+</div></header>
+
+<div class="bar"><div class="wrap"><b>ההתקדמות שלי</b><div class="track" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div><span id="progt">0 מתוך 0</span></div></div>
+
+<main>
+<section id="read"><div class="wrap">
+  <div class="sh"><span class="n">1</span><h2>קריאה: מה המחקר אומר</h2></div>
+  <p class="intro">אין צורך לקרוא כל מאמר מההתחלה עד הסוף. לכל מקור צירפנו תקציר בעברית: קראו אותו, פתחו את המקור והציצו בתקציר (Abstract) ובמסקנות. סמנו ״סיימתי״ כדי לעקוב.</p>
+  <div class="cards" id="readList"></div>
+  <p class="note"><b>הסתייגות הוגנת:</b> הראיות על לימוד נחיתה בטוחה עדיין ראשוניות, ורוב המחקרים קטנים ונעשו בנפילות מכוונות. ההמלצה המקובלת היא לשלב את לימוד הנחיתה עם אימוני כוח ושיווי משקל, ולא להחליף אותם.</p>
+</div></section>
+
+<section id="watch"><div class="wrap">
+  <div class="sh"><span class="n">2</span><h2>צפייה: נפילות אמיתיות והדרכות מהעולם</h2></div>
+  <p class="intro">בחלק הראשון יש סרטוני מחקר שמנתחים נפילות אמיתיות שתועדו במצלמות של בתי אבות. בחלק השני יש תוכניות שמלמדות מבוגרים ליפול. כשאתם צופים, שאלו את עצמכם: איך זה היה נראה בתחום שלי?</p>
+  <div class="cards" id="watchList"></div>
+</div></section>
+</main>
+
+<div class="formwrap" id="form"><div class="wrap">
+  <div class="sh"><span class="n">3</span><h2>השאלון</h2></div>
+  <p class="intro">5–8 דקות. התשובות נשלחות ישירות לברק ולעמית בלחיצה אחת. הטיוטה נשמרת בדפדפן, אז אפשר לחזור ולהשלים.</p>
+  <form id="q" novalidate>
+    <div class="hp" aria-hidden="true"><label>אל תמלאו<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
+    <fieldset>
+      <legend>קצת עליך</legend>
+      <label class="f" for="name">שם מלא *</label><input type="text" id="name" autocomplete="name">
+      <div class="err" id="e-name"></div>
+      <label class="f" for="phone">טלפון</label><input type="tel" id="phone" autocomplete="tel" dir="ltr" style="text-align:right">
+      <label class="f" for="prof">מקצוע או תחום *</label><input type="text" id="prof" placeholder="למשל: מורה למחול, פיזיותרפיסט, מנהלת מתנ״ס">
+      <div class="err" id="e-prof"></div>
+      <label class="f" for="city">איזור או עיר</label><input type="text" id="city">
+    </fieldset>
+    <fieldset>
+      <legend>1. כמה הנושא נוגע לך? *</legend>
+      <div class="scale opts" id="touch"></div>
+      <div class="err" id="e-touch"></div>
+      <label class="f" for="story">רוצה לשתף למה? (רשות, אפשר גם סיפור אישי או משפחתי)</label><textarea id="story"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>2. האם את/ה רואה את עצמך עוסק/ת בזה? *</legend>
+      <div class="opts" id="engage"></div>
+      <div class="err" id="e-engage"></div>
+    </fieldset>
+    <fieldset>
+      <legend>3. מה תוכל/י לתרום לקידום העניין? (אפשר לבחור כמה)</legend>
+      <div class="opts" id="give"></div>
+      <label class="f" for="giveTxt">פירוט (למשל: איזה מקום, איזה קשר, למי)</label><textarea id="giveTxt"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>4. למדריכים ולמטפלים: האם תרצו שנפתח קורס מדריכים מקצועי בנושא?</legend>
+      <div class="opts" id="course"></div>
+      <label class="f" for="fmt">איזה פורמט מתאים לך?</label>
+      <select id="fmt"><option value="">בחר/י</option><option>4 ערבים, פעם בשבוע</option><option>ימי שישי בבוקר</option><option>אינטנסיב של יומיים</option><option>שילוב זום ומזרן</option></select>
+    </fieldset>
+    <fieldset>
+      <legend>5. ״נפילה בטוחה דרך ___״</legend>
+      <label class="f" for="idea">איך זה היה נראה בתחום שלך? למי, איפה ובאיזו תדירות?</label><textarea id="idea"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>6. תובנות משיעורי הבית</legend>
+      <label class="f" for="insight">מה הכי הפתיע או נגע בך במאמרים ובסרטונים?</label><textarea id="insight"></textarea>
+      <label class="f" for="block">מה יכול לעצור אותך, או את הקהילה?</label><textarea id="block"></textarea>
+    </fieldset>
+    <fieldset>
+      <legend>7. עוד</legend>
+      <label class="f" for="who">מי עוד חייב להיות בקהילה? (שמות, תפקידים)</label><textarea id="who"></textarea>
+      <div class="opts" id="retreat" style="margin-top:12px"></div>
+    </fieldset>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button class="btn" type="submit" id="send">שליחת השאלון</button>
+      <button class="btn sec" type="button" id="clear">ניקוי הטופס</button>
+    </div>
+    <div class="err" id="e-all" role="alert"></div>
+  </form>
+
+  <div id="done" role="status" tabindex="-1">
+    <h3>תודה! התשובות התקבלו.</h3>
+    <p style="margin:0">נתראה בזום 2. אם תרצו לשנות משהו, אפשר לערוך ולשלוח שוב.</p>
+    <div class="acts"><button class="btn sec" type="button" id="again">עריכה ושליחה מחדש</button></div>
+  </div>
+
+  <div id="fallback" aria-live="polite">
+    <p style="margin:0 0 10px"><b>השליחה הישירה לא הצליחה.</b> אפשר לשלוח את אותן תשובות בוואטסאפ או במייל:</p>
+    <pre id="msg"></pre>
+    <div class="acts">
+      <a class="btn" id="wa" href="#" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
+      <a class="btn sec" id="mail" href="#">שליחה במייל</a>
+      <button class="btn sec" type="button" id="copy">העתקה</button>
+    </div>
+  </div>
+</div></div>
+
+<footer><div class="wrap">ברק חדד ועמית חדד · קהילת נפילה בטוחה ישראל · תאריך זום 2 יישלח בוואטסאפ.</div></footer>
+
+<script>
+{
+const READ=[
+ {id:'r1',tag:'מטה־אנליזה',t:'אסטרטגיות נחיתה בטוחה',src:'Moon & Sosnoff · Arch Phys Med Rehabil 2017',p:'סקירה שאספה את כל המחקרים על ״איך נוחתים״: כריעה, כיפוף מרפקים, סיבוב, גלגול והכאה מאמנויות לחימה ושחרור. המסקנה: לאסטרטגיות האלה יש השפעה מובהקת על הפחתת עוצמת הפגיעה.',u:'https://pubmed.ncbi.nlm.nih.gov/27592402/'},
+ {id:'r2',tag:'ניסוי',t:'נפילות מאמנויות לחימה למניעת שבר בירך',src:'Groen et al. · Osteoporosis International 2010',p:'25 מבוגרים בריאים למדו טכניקות נפילה ב־5 מפגשים. הביצוע השתפר, וכוח הפגיעה בירך ירד בממוצע ב־8%. המסר: מבוגרים מצליחים ללמוד, ומעט מפגשים מספיקים.',u:'https://pubmed.ncbi.nlm.nih.gov/19407919/'},
+ {id:'r3',tag:'בטיחות',t:'האם אימון נפילות בטוח גם עם אוסטאופורוזיס?',src:'Groen et al. · BMC Research Notes 2010',p:'החוקרים הסיקו שהאימון צפוי להיות בטוח בתנאים מסוימים: מגיני ירך, מזרן עבה והתקדמות הדרגתית. זה הבסיס לפרוטוקול הבטיחות שלנו.',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC2873348'},
+ {id:'r4',tag:'וידאו אמיתי',t:'איך ולמה מבוגרים נופלים בבתי אבות',src:'Robinovitch et al. · The Lancet 2013',p:'227 נפילות אמיתיות שתועדו במצלמות של שני בתי אבות בקנדה. רוב הנפילות נגרמו מהעברת משקל שגויה, ולא ממעידה.',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC3540102'},
+ {id:'r5',tag:'וידאו אמיתי',t:'מתי הראש פוגע ברצפה',src:'Schonnop et al. · CMAJ 2013',p:'באותן נפילות מתועדות, הראש פגע ברצפה בהרבה מקרים, בעיקר בנפילות קדימה. סיבוב לאחור בזמן הירידה נמצא מגן, ואילו פגיעה בידיים לא הגנה על הראש.',u:'https://www.cmaj.ca/content/cmaj/185/17/e803.full.pdf'},
+ {id:'r6',tag:'ניסוי מבוקר',t:'Judo4Balance: ג׳ודו למבוגרים בשבדיה',src:'IJERPH 2022 · 200 משתתפים',p:'תוכנית של 12 שבועות שמשלבת אימון מאתגר עם לימוד נחיתה בטוחה, ומועברת במועדוני ג׳ודו ב־9 אתרים. זה מודל של מועדונים קיימים שמלמדים מבוגרים, כמו המודל שאנחנו מציעים.',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC9223480/'},
+ {id:'r7',tag:'קונצנזוס',t:'הצהרה בינלאומית על ג׳ודו לגיל השלישי',src:'Global Consensus Statement · Callan et al.',p:'פרויקטים מיפן, מאירופה ומאוסטרליה הסכימו על הערך של ״אוקמי״ (נפילה בטוחה) למבוגרים, ועל עקרונות להדרכה.',u:'https://uhra.herts.ac.uk/id/eprint/11258/1/Global_Consensus_Statement_ASJ_Vol4No1.pdf'},
+ {id:'r8',tag:'מדיניות',t:'Step Safely: הדוח של ארגון הבריאות העולמי',src:'WHO 2021',p:'הדוח מציג את היקף הבעיה בעולם ואת ההמלצות למניעת נפילות. כדאי לקרוא כדי לראות מה כבר נמצא על השולחן ומה עוד חסר.',u:'https://www.who.int/teams/social-determinants-of-health/safety-and-mobility/step-safely'},
+ {id:'r9',tag:'פחד מנפילה',t:'פחד מנפילה: סקירת ספרות',src:'MacKay et al. · Canadian Geriatrics Journal 2021',p:'הפחד מנפילה נפוץ מאוד בקרב מבוגרים, ועוד יותר אחרי נפילה. הוא מוביל לצמצום פעילות ולהידרדרות. זה המחסום שאנחנו צריכים לדעת לעבוד איתו.',u:'https://pmc.ncbi.nlm.nih.gov/articles/PMC8629501'},
+ {id:'r10',tag:'ישראל',t:'התוכנית הלאומית למניעת נפילות',src:'משרד הבריאות וג׳וינט־אשל',p:'התוכנית הלאומית הקיימת בישראל. שימו לב במה היא מתמקדת, ומה אין בה.',u:'https://www.thejoint.org.il/wp-content/uploads/2020/10/HatochnitHaleumitLmniatNefilut.pdf'}
+];
+const WATCH=[
+ {id:'w1',tag:'מחקר',t:'ניתוח וידאו: איך ולמה מבוגרים נופלים',src:'Simon Fraser University · Robinovitch',p:'הסרטון שמציג את המחקר שבו נותחו לראשונה נפילות אמיתיות בווידאו.',u:'https://www.youtube.com/watch?v=Z3e1Xvnj8Wo'},
+ {id:'w2',tag:'מחקר',t:'תובנות מנתונים אמיתיים על נפילות ופציעות',src:'Robinovitch · כנס ANZFPS 2023',p:'הרצאה מלאה עם הממצאים העדכניים ממאגר הנפילות המתועדות.',u:'https://www.youtube.com/watch?v=2a1uVAKC7-A'},
+ {id:'w3',tag:'מחקר',t:'מניעת פגיעות ראש בעזרת ראיות מווידאו',src:'וובינר',p:'איך הממצאים מהסרטונים מתורגמים להתערבויות מעשיות בשטח.',u:'https://youtube.com/watch?v=jMW8tCMOess'},
+ {id:'w4',tag:'מחקר',t:'״ללמד אנשים ליפול״: ראיון עם ג׳ייקוב סוסנוף',src:'מחקר FAST · אוניברסיטת קנזס',p:'החוקר שמוביל את מחקרי הנחיתה הבטוחה מסביר מה הם מלמדים ולמה.',u:'https://www.youtube.com/watch?v=0oDxxXeVJ0Q'},
+ {id:'w5',tag:'הדרכה',t:'Judo4Balance: ביטחון בנפילה למבוגרים',src:'שבדיה',p:'איך נראה בפועל שיעור ג׳ודו לגיל השלישי במסגרת התוכנית שנבדקה בניסוי.',u:'https://www.youtube.com/watch?v=mqjHIvQvz4M'},
+ {id:'w6',tag:'הדרכה',t:'Fit, Veilig en Valbreken',src:'איגוד הג׳ודו ההולנדי',p:'תוכנית ממוסדת בהולנד שמכוונת לבני 55 ומעלה.',u:'https://www.youtube.com/watch?v=rqlgCS9YJ1g'},
+ {id:'w7',tag:'הדרכה',t:'תוכנית ג׳ודו לבני 60 ומעלה',src:'דרום אוסטרליה',p:'כתבה על תוכנית מקומית שמלמדת מבוגרים ליפול בבטחה.',u:'https://www.youtube.com/watch?v=J63Aen0dVqI'},
+ {id:'w8',tag:'הדרכה',t:'שיעור שעוזר למבוגרים לא להיפגע בנפילה',src:'כתבה, ארה״ב',p:'מבט על שיעור קבוצתי ועל המשתתפים בו.',u:'https://www.youtube.com/watch?v=D98WfhrzPc4'},
+ {id:'w9',tag:'הדרכה',t:'איך ליפול בבטחה בגיל המבוגר',src:'סרטון הדרכה',p:'הדרכה צעד אחר צעד. שימו לב להתקדמות ולשפה שבה המדריך משתמש.',u:'https://www.youtube.com/watch?v=_x8_9lwQMpw'}
+];
+const TOUCH=['כמעט לא','מעט','בינוני','הרבה','מאוד, זה אישי'];
+const ENGAGE=['כן, ללמד בעצמי','כן, לתמוך ולחבר','עוד לא יודע/ת','כרגע לא'];
+const GIVE=['ללמד קבוצה','מקום (סטודיו או אולם)','כסף או מימון','קשר לעירייה','קשר לממשלה או לכנסת','קשר לקופת חולים','מדיה והסברה','מחקר','ניהול וארגון'];
+const COURSE=['כן, מאוד','אולי, תלוי בפרטים','לא כרגע'];
+const RETREAT=['אשמח להגיע לריטריט מקצועי של יום וחצי'];
+// answers go to the "שאלון" tab of the community sheet (public, append-only action of the sheet's script)
+const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzusXwX-s4gJRUCto084FX8CunAM7m3xoyU948n661h5uise1bZHRReFo_r17hCcIdtfQ/exec';
+const KEY='sfc-homework-v1';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let st={done:{},form:{}};
+try{const v=JSON.parse(localStorage.getItem(KEY)||'null');if(v)st=Object.assign(st,v)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const card=x=>`<article class="card${st.done[x.id]?' done':''}" data-id="${x.id}"><span class="tag">${esc(x.tag)}</span><h3>${esc(x.t)}</h3><div class="src" dir="auto">${esc(x.src)}</div><p>${esc(x.p)}</p><div class="row"><a class="go" href="${x.u}" target="_blank" rel="noopener">פתיחה</a><label class="chk"><input type="checkbox" data-done="${x.id}"${st.done[x.id]?' checked':''}> סיימתי</label></div></article>`;
+$('#readList').innerHTML=READ.map(card).join('');
+$('#watchList').innerHTML=WATCH.map(card).join('');
+const total=READ.length+WATCH.length+1;
+function prog(){const n=Object.values(st.done).filter(Boolean).length;$('#prog').style.width=(n/total*100)+'%';$('#prog').parentElement.setAttribute('aria-valuenow',Math.round(n/total*100));$('#progt').textContent=`${n} מתוך ${total}`}
+document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.done;if(id){st.done[id]=e.target.checked;e.target.closest('.card').classList.toggle('done',e.target.checked);save();prog()}});
+const radios=(el,name,arr,type)=>{$(el).innerHTML=arr.map((o,i)=>`<label><input type="${type}" name="${name}" value="${esc(o)}">${name==='touch'?`<b>${i+1}</b>`:''}<span>${esc(o)}</span></label>`).join('')};
+radios('#touch','touch',TOUCH,'radio');radios('#engage','engage',ENGAGE,'radio');radios('#give','give',GIVE,'checkbox');radios('#course','course',COURSE,'radio');radios('#retreat','retreat',RETREAT,'checkbox');
+const TXT=['name','phone','prof','city','story','giveTxt','fmt','idea','insight','block','who'];
+const GRP=['touch','engage','give','course','retreat'];
+function collect(){const f={};TXT.forEach(k=>f[k]=$('#'+k).value.trim());GRP.forEach(k=>f[k]=[...document.querySelectorAll(`input[name=${k}]:checked`)].map(i=>i.value));return f}
+function restore(){const f=st.form||{};TXT.forEach(k=>{if(f[k])$('#'+k).value=f[k]});GRP.forEach(k=>(f[k]||[]).forEach(v=>{const i=[...document.querySelectorAll(`input[name=${k}]`)].find(x=>x.value===v);if(i)i.checked=true}))}
+restore();prog();
+const clr=id=>{const e=$('#e-'+id);if(e)e.textContent=''};
+$('#q').addEventListener('input',()=>{st.form=collect();save();['name','prof','touch','engage','all'].forEach(clr)});
+$('#q').addEventListener('change',()=>{st.form=collect();save()});
+$('#clear').addEventListener('click',()=>{$('#q').reset();st.form={};save();$('#fallback').style.display='none'});
+function asText(f){const L=(a,b)=>b?`${a}: ${b}\n`:'';
+  return 'שאלון קהילת נפילה בטוחה\n\n'+L('שם',f.name)+L('טלפון',f.phone)+L('מקצוע',f.prof)+L('איזור',f.city)+'\n'+
+   L('כמה זה נוגע לי (1–5)',(TOUCH.indexOf(f.touch[0])+1)+' · '+f.touch[0])+L('למה',f.story)+L('האם אעסוק בזה',f.engage.join(', '))+
+   L('מה אוכל לתרום',f.give.join(', '))+L('פירוט',f.giveTxt)+L('קורס מדריכים',f.course.join(', '))+L('פורמט מועדף',f.fmt)+
+   L('נפילה בטוחה דרך התחום שלי',f.idea)+L('מה הפתיע אותי',f.insight)+L('מה יכול לעצור',f.block)+L('מי עוד צריך להיות בקהילה',f.who)+
+   (f.retreat.length?'אשמח להגיע לריטריט: כן\n':'')}
+$('#q').addEventListener('submit',async e=>{
+  e.preventDefault();const f=collect();let ok=true;
+  if(!f.name){$('#e-name').textContent='נא למלא שם';ok=false}
+  if(!f.prof){$('#e-prof').textContent='נא לכתוב מקצוע או תחום';ok=false}
+  if(!f.touch.length){$('#e-touch').textContent='נא לבחור מספר בין 1 ל־5';ok=false}
+  if(!f.engage.length){$('#e-engage').textContent='נא לבחור תשובה';ok=false}
+  if(!ok){$('#e-all').textContent='חסרים שדות חובה (מסומנים בכוכבית)';const first=document.querySelector('.err:not(:empty)');if(first)first.scrollIntoView({block:'center'});return}
+  const b=$('#send');b.disabled=true;b.textContent='שולח…';$('#fallback').style.display='none';
+  let sent=false;
+  try{
+    const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'survey',hp:$('#hp').value,data:f})});
+    const d=await r.json();sent=!!(d&&d.ok);
+  }catch(err){sent=false}
+  b.disabled=false;b.textContent='שליחת השאלון';
+  if(sent){st.done.form=true;st.sentAt=Date.now();save();prog();$('#q').style.display='none';$('#done').style.display='block';$('#done').focus();$('#done').scrollIntoView({behavior:'smooth',block:'center'});return}
+  const m=asText(f);$('#msg').textContent=m;
+  $('#wa').href='https://wa.me/?text='+encodeURIComponent(m);
+  $('#mail').href='mailto:barak.clinic@gmail.com?subject='+encodeURIComponent('שאלון קהילת נפילה בטוחה · '+f.name)+'&body='+encodeURIComponent(m);
+  $('#fallback').style.display='block';$('#fallback').scrollIntoView({behavior:'smooth',block:'start'});
+});
+$('#again').addEventListener('click',()=>{$('#done').style.display='none';$('#q').style.display='block';$('#name').focus()});
+$('#copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#msg').textContent);$('#copy').textContent='הועתק ✓'}catch(e){}});
+if(st.sentAt){$('#q').style.display='none';$('#done').style.display='block'}
+}
+</script>
+</body>
+</html>
