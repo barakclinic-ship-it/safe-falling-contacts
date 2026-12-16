@@ -109,6 +109,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <label class="w">נוסח ההודעה <span style="color:var(--mute)">· {שם} = שם פרטי, {שם מלא} = שם ושם משפחה</span><textarea id="w_txt" style="min-height:120px"></textarea></label>
     <div class="w" id="w_prev" style="background:var(--soft);border-radius:6px;padding:10px 12px;font-size:14px;white-space:pre-wrap"></div>
     <div class="w" id="w_info" style="font-size:13px;color:var(--mute)"></div>
+    <div class="w" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn k" type="button" id="w_all">שליחה לכולם</button><span id="w_step" style="font-size:13px;color:var(--mute)"></span></div>
     <div class="w" style="max-height:38vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px"><table class="imt" id="w_tb"></table></div>
   </div>
 </dialog>
@@ -481,6 +482,9 @@ $('#imGo').addEventListener('click',async()=>{
 /* personal WhatsApp: one wa.me link per person, message with their name */
 const WA_DEF='היי {שם}, זה ברק חדד.\nאנחנו מקימים קהילה של מדריכים ומטפלים שמלמדים נפילה בטוחה, ואשמח מאוד שתהיה/י חלק ממנה.\nנפגשים בזום קצר להכיר – אשלח פרטים. מתאים לך?';
 const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
+const isMob=/Mobi|Android|iPhone/i.test(navigator.userAgent);
+const waUrl=(p,t)=>(isMob?`https://wa.me/${fmt(p.phone,'intl')}?text=`:`https://web.whatsapp.com/send?phone=${fmt(p.phone,'intl')}&text=`)+encodeURIComponent(fill(t,p));
+let waQ=[],waI=0;
 const fill=(t,p)=>t.replace(/\{שם מלא\}/g,p.name).replace(/\{שם\}/g,first(p.name));
 function waBuild(){
   const pl=$('#w_pool').value,onlyNot=$('#w_not').checked,t=$('#w_txt').value;
@@ -489,7 +493,8 @@ function waBuild(){
   const ok=sel.filter(p=>norm(p.phone).length>=9),miss=sel.length-ok.length;
   $('#w_prev').textContent=ok[0]?fill(t,ok[0]):fill(t,{name:'דנה כהן'});
   $('#w_info').textContent=`${ok.length} אנשים עם טלפון`+(miss?` · ${miss} בלי טלפון (לא ברשימה)`:'')+' · לחיצה על "שליחה" פותחת וואטסאפ עם ההודעה מוכנה, ומסמנת "הוזמן".';
-  $('#w_tb').innerHTML='<tr><th>שם</th><th>טלפון</th><th></th></tr>'+ok.map(p=>`<tr><td>${esc(p.name)}</td><td class="ph">${esc(fmt(p.phone,'il'))}</td><td><a class="wa-go${p.invited?' done':''}" target="_blank" rel="noopener" data-id="${esc(p.id)}" href="https://wa.me/${fmt(p.phone,'intl')}?text=${encodeURIComponent(fill(t,p))}">${p.invited?'נשלח ✓':'שליחה'}</a></td></tr>`).join('');
+  waQ=ok.filter(p=>!p.invited);waI=0;waStep();
+  $('#w_tb').innerHTML='<tr><th>שם</th><th>טלפון</th><th></th></tr>'+ok.map(p=>`<tr><td>${esc(p.name)}</td><td class="ph">${esc(fmt(p.phone,'il'))}</td><td><a class="wa-go${p.invited?' done':''}" target="sfc-wa" rel="noopener" data-id="${esc(p.id)}" href="${waUrl(p,t)}">${p.invited?'נשלח ✓':'שליחה'}</a></td></tr>`).join('');
 }
 $('#waBtn').addEventListener('click',()=>{
   $('#w_pool').innerHTML='<option value="">כל המאגרים</option>'+pools.map(p=>`<option${p===openPool?' selected':''}>${esc(p)}</option>`).join('');
@@ -498,6 +503,20 @@ $('#waBtn').addEventListener('click',()=>{
 });
 ['w_pool','w_not'].forEach(i=>$('#'+i).addEventListener('change',waBuild));
 let wt;$('#w_txt').addEventListener('input',()=>{clearTimeout(wt);wt=setTimeout(waBuild,250)});
+function waStep(){const b=$('#w_all');
+  if(!waQ.length){b.disabled=true;b.textContent='שליחה לכולם';$('#w_step').textContent='אין למי לשלוח';return}
+  b.disabled=false;
+  if(waI===0){b.textContent=`שליחה לכולם (${waQ.length})`;$('#w_step').textContent='כל לחיצה פותחת את הצ׳אט הבא באותה לשונית של וואטסאפ. שם לוחצים Enter לשליחה.';return}
+  if(waI>=waQ.length){b.textContent='סיימנו ✓';b.disabled=true;$('#w_step').textContent=`נפתחו ${waQ.length} הודעות`;return}
+  b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא';}
+$('#w_all').addEventListener('click',()=>{
+  const p=waQ[waI];if(!p)return;
+  window.open(waUrl(p,$('#w_txt').value),'sfc-wa');
+  const a=$('#w_tb').querySelector(`.wa-go[data-id="${CSS.escape(p.id)}"]`);if(a){a.classList.add('done');a.textContent='נשלח ✓'}
+  if(!p.invited)save({...p,invited:true},`${p.name} סומן/ה "הוזמן"`);
+  waI++;
+  if(waI<waQ.length){const b=$('#w_all');b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא'}else waStep();
+});
 $('#w_tb').addEventListener('click',e=>{const a=e.target.closest('.wa-go');if(!a)return;const p=people.get(a.dataset.id);a.classList.add('done');a.textContent='נשלח ✓';if(p&&!p.invited)save({...p,invited:true},`${p.name} סומן/ה "הוזמן"`)});
 
 /* boot */
