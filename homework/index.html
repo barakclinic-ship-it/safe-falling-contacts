@@ -4,177 +4,196 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>שיעורי בית בין הזומים · קהילת נפילה בטוחה</title>
-<meta name="description" content="שיעורי בית בין זום 1 לזום 2 של קהילת נפילה בטוחה ישראל: מאמרים, סרטונים ושאלון קצר.">
+<meta name="description" content="סרטונים, מחקרים ושאלון קצר לפני זום 2 של קהילת נפילה בטוחה ישראל.">
 <meta property="og:title" content="שיעורי בית בין הזומים · קהילת נפילה בטוחה">
-<meta property="og:description" content="קריאה, צפייה ושאלון קצר לפני זום 2">
+<meta property="og:description" content="צופים, קוראים ועונים על שאלון קצר לפני זום 2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#5f5f5f;--line:#e3e3e3;--soft:#f6f6f6;--ok:#111}
+:root{color-scheme:light;--bg:#fff;--ink:#16263d;--mute:#5a6b82;--blue:#2c6cb0;--blue-d:#1f5491;--soft:#f1f6fc;--soft2:#e4eef9;--line:#d7e3f1}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.65 Heebo,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.15;margin:0}
-a{color:var(--ink)}
-.wrap{max-width:980px;margin:0 auto;padding:0 20px}
-button,input,select,textarea{font:inherit;font-size:16px}
-:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.7 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Heebo,sans-serif;font-weight:400;line-height:1.2;margin:0;color:var(--ink)}
+a{color:var(--blue)}
+.wrap{max-width:960px;margin:0 auto;padding:0 20px}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+html{scroll-behavior:smooth}
 
-header{padding:44px 0 26px;border-bottom:2px solid var(--ink)}
-.kick{font-size:14px;color:var(--mute);letter-spacing:.02em}
-header h1{font-size:clamp(34px,6vw,54px);margin:6px 0 10px}
-header p{font-size:18px;max-width:62ch;margin:0}
-.steps{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-.steps a{border:1px solid var(--ink);border-radius:999px;padding:8px 16px;min-height:44px;display:inline-flex;align-items:center;gap:8px;text-decoration:none;font-weight:500}
-.steps a b{font-family:"Secular One";font-weight:400}
+header{background:linear-gradient(180deg,var(--soft) 0%,#fff 100%);padding:56px 0 34px}
+.kick{font-size:15px;color:var(--blue);font-weight:500}
+header h1{font-size:clamp(34px,6vw,52px);margin:6px 0 12px}
+header p{font-size:18px;max-width:60ch;margin:0;color:var(--mute)}
 
-.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-.bar .wrap{display:flex;align-items:center;gap:14px;padding-top:10px;padding-bottom:10px}
-.track{flex:1;height:6px;background:var(--line);border-radius:6px;overflow:hidden}
-.track i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.bar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.94);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:14px;padding-top:11px;padding-bottom:11px}
+.bar b{font-family:"Secular One";font-weight:400;font-size:17px;white-space:nowrap}
+.track{flex:1;height:8px;background:var(--soft2);border-radius:8px;overflow:hidden}
+.track i{display:block;height:100%;width:0;background:var(--blue);border-radius:8px;transition:width .4s}
 .bar span{font-size:14px;color:var(--mute);white-space:nowrap}
 
-section{padding:46px 0 6px}
-.sh{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
-.sh .n{font-family:"Secular One";font-size:46px;line-height:1}
-.sh h2{font-size:clamp(26px,4vw,34px)}
-.intro{color:var(--mute);max-width:70ch;margin:0 0 20px}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
-.card{border:1px solid var(--line);border-radius:10px;padding:16px 18px;display:flex;flex-direction:column;gap:6px;background:var(--bg)}
-.card.done{background:var(--soft);border-color:var(--ink)}
+section{padding:48px 0 4px}
+section h2{font-size:clamp(26px,4vw,32px);margin-bottom:8px}
+.intro{color:var(--mute);max-width:68ch;margin:0 0 22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px 20px;display:flex;flex-direction:column;gap:6px;background:#fff;transition:border-color .2s,background .2s}
+.card:hover{border-color:#b9cde6}
+.card.done{background:var(--soft);border-color:#b9cde6}
 .card h3{font-size:19px}
-.tag{font-size:12.5px;font-weight:700;border:1px solid var(--ink);border-radius:99px;padding:1px 10px;align-self:flex-start}
+.tag{font-size:12.5px;font-weight:500;color:var(--blue-d);background:var(--soft2);border-radius:99px;padding:2px 11px;align-self:flex-start}
 .src{font-size:13.5px;color:var(--mute)}
 .card p{margin:0;font-size:15.5px}
-.row{display:flex;gap:12px;align-items:center;margin-top:auto;padding-top:8px;flex-wrap:wrap}
-.go{background:var(--ink);color:#fff;text-decoration:none;font-weight:700;padding:8px 16px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
-.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;font-weight:500}
-.chk input{width:20px;height:20px;accent-color:#111}
-.note{border-right:3px solid var(--ink);background:var(--soft);padding:12px 16px;margin-top:16px;max-width:80ch}
+.row{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:auto;padding-top:10px;flex-wrap:wrap}
+.go{background:var(--blue);color:#fff;text-decoration:none;font-weight:500;padding:8px 18px;border-radius:10px;min-height:44px;display:inline-flex;align-items:center}
+.go:hover{background:var(--blue-d)}
+.chk{display:inline-flex;align-items:center;gap:8px;cursor:pointer;min-height:44px;color:var(--mute);font-size:15px}
+.chk input{width:20px;height:20px;accent-color:var(--blue)}
+.card.done .chk{color:var(--blue-d);font-weight:500}
+.note{background:var(--soft);border-radius:12px;padding:14px 18px;margin-top:18px;max-width:80ch;color:var(--ink);font-size:15.5px}
 
-.formwrap{border-top:2px solid var(--ink);margin-top:48px;padding:46px 0 60px}
-form{max-width:740px}
-fieldset{border:0;margin:0 0 26px;padding:0}
-legend{font-family:"Secular One";font-size:21px;margin-bottom:8px;padding:0}
-label.f{display:block;font-weight:500;margin:12px 0 6px}
-input[type=text],input[type=tel],textarea,select{width:100%;padding:11px 12px;border:1px solid #bdbdbd;border-radius:8px;background:#fff;color:var(--ink);min-height:44px}
-textarea{min-height:86px;resize:vertical}
+/* questionnaire */
+.formwrap{background:var(--soft);margin-top:56px;padding:52px 0 64px}
+.formwrap h2{font-size:clamp(28px,4.4vw,36px);margin-bottom:8px}
+form{max-width:760px;display:flex;flex-direction:column;gap:16px}
+.q{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 24px}
+.q h3{font-size:20px;margin-bottom:4px}
+.q .hint{color:var(--mute);font-size:14.5px;margin:0 0 12px}
+.req{color:var(--blue);font-size:14px;font-family:Heebo;font-weight:500;margin-inline-start:6px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:4px 16px}
+@media(max-width:600px){.grid2{grid-template-columns:1fr}.q{padding:18px 16px}}
+label.f{display:block;font-weight:500;margin:10px 0 6px;font-size:15.5px}
+input[type=text],input[type=tel],textarea,select{width:100%;padding:11px 13px;border:1px solid var(--line);border-radius:10px;background:#fff;min-height:46px;transition:border-color .2s}
+input:hover,textarea:hover,select:hover{border-color:#b9cde6}
+input:focus,textarea:focus,select:focus{border-color:var(--blue);outline:none;box-shadow:0 0 0 3px var(--soft2)}
+textarea{min-height:90px;resize:vertical}
 .opts{display:flex;flex-wrap:wrap;gap:8px}
-.opts label{display:inline-flex;align-items:center;gap:8px;border:1px solid #bdbdbd;border-radius:8px;padding:8px 12px;min-height:44px;cursor:pointer;background:#fff}
-.opts label:has(input:checked){border-color:var(--ink);background:var(--soft);font-weight:500}
-.opts input{width:18px;height:18px;accent-color:#111}
-.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
-.scale label{flex-direction:column;justify-content:center;gap:0;text-align:center;font-size:14px}
-.scale label b{font-family:"Secular One";font-weight:400;font-size:20px}
-@media(max-width:560px){.scale{grid-template-columns:repeat(5,1fr);gap:4px}.scale label{padding:6px 2px;font-size:12px}}
-.err{color:#b3261e;font-size:14px;font-weight:500;min-height:1em;margin-top:4px}
+.opts label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:8px 16px;min-height:44px;cursor:pointer;background:#fff;transition:all .15s;font-size:15.5px}
+.opts label:hover{border-color:#b9cde6}
+.opts label:has(input:checked){border-color:var(--blue);background:var(--blue);color:#fff}
+.opts input{position:absolute;opacity:0;width:1px;height:1px}
+.opts label:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:2px}
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.scale label{flex-direction:column;justify-content:center;gap:2px;border-radius:12px;padding:10px 4px;text-align:center;font-size:13.5px;line-height:1.25}
+.scale label b{font-family:"Secular One";font-weight:400;font-size:22px}
+.toggle label{border-radius:12px}
+.reveal{display:none;margin-top:6px}
+.reveal.on{display:block}
+.err{color:#b3261e;font-size:14px;font-weight:500;min-height:0;margin-top:6px}
+.err:empty{display:none}
 .hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.btn{border:0;border-radius:8px;padding:12px 22px;font-weight:700;min-height:48px;cursor:pointer;background:var(--ink);color:#fff}
-.btn.sec{background:#fff;color:var(--ink);border:1px solid var(--ink)}
-.btn:disabled{opacity:.5;cursor:default}
-#done{display:none;border:2px solid var(--ink);border-radius:12px;padding:22px;margin-top:10px;max-width:740px}
-#done h3{font-size:26px;margin-bottom:6px}
-#fallback{display:none;margin-top:18px;border:1px solid var(--line);border-radius:10px;padding:16px}
-#fallback pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--soft);padding:12px;border-radius:8px;max-height:300px;overflow:auto}
+.btn{border:0;border-radius:12px;padding:12px 26px;font-weight:500;min-height:50px;cursor:pointer;background:var(--blue);color:#fff;font-size:17px}
+.btn:hover{background:var(--blue-d)}
+.btn.sec{background:#fff;color:var(--blue-d);border:1px solid var(--line);font-size:16px}
+.btn:disabled{opacity:.55;cursor:default}
+.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.actions small{color:var(--mute)}
+#done{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:28px;max-width:760px}
+#done h3{font-size:26px;margin-bottom:6px;color:var(--blue-d)}
+#fallback{display:none;margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;max-width:760px}
+#fallback pre{white-space:pre-wrap;font:inherit;font-size:15px;background:var(--soft);padding:12px;border-radius:10px;max-height:300px;overflow:auto}
 .acts{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .acts a{text-decoration:none;display:inline-flex;align-items:center}
-footer{padding:26px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid var(--line)}
+footer{padding:26px 0 40px;color:var(--mute);font-size:14px}
 </style>
 </head>
 <body>
 <header><div class="wrap">
-  <div class="kick">קהילת נפילה בטוחה ישראל · בין זום 1 לזום 2</div>
-  <h1>שיעורי בית לשבוע הקרוב</h1>
-  <p>שלושה חלקים, בערך שעה וחצי בסך הכול: קוראים, צופים ועונים על שאלון קצר. בזום 2 הבמה שלכם: מה ראיתם, מה זה עשה לכם ומה אתם רוצים לתת.</p>
-  <nav class="steps" aria-label="חלקים">
-    <a href="#read"><b>1</b> קריאה · 30–45 דק׳</a>
-    <a href="#watch"><b>2</b> צפייה · 30–40 דק׳</a>
-    <a href="#form"><b>3</b> שאלון · 5–8 דק׳</a>
-  </nav>
+  <div class="kick">קהילת נפילה בטוחה ישראל</div>
+  <h1>שיעורי בית בין הזומים</h1>
+  <p>צופים בכמה סרטונים, מציצים במחקרים ועונים על שאלון קצר. בזום 2 נדבר על מה שראיתם, מה זה עשה לכם ומה אתם רוצים לתת.</p>
 </div></header>
 
-<div class="bar"><div class="wrap"><b>ההתקדמות שלי</b><div class="track" role="progressbar" aria-label="התקדמות" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div><span id="progt">0 מתוך 0</span></div></div>
+<div class="bar"><div class="wrap"><b>כמה למדתי</b><div class="track" role="progressbar" aria-label="כמה למדתי" aria-valuemin="0" aria-valuemax="100"><i id="prog"></i></div><span id="progt"></span></div></div>
 
 <main>
-<section id="read"><div class="wrap">
-  <div class="sh"><span class="n">1</span><h2>קריאה: מה המחקר אומר</h2></div>
-  <p class="intro">אין צורך לקרוא כל מאמר מההתחלה עד הסוף. לכל מקור צירפנו תקציר בעברית: קראו אותו, פתחו את המקור והציצו בתקציר (Abstract) ובמסקנות. סמנו ״סיימתי״ כדי לעקוב.</p>
-  <div class="cards" id="readList"></div>
-  <p class="note"><b>הסתייגות הוגנת:</b> הראיות על לימוד נחיתה בטוחה עדיין ראשוניות, ורוב המחקרים קטנים ונעשו בנפילות מכוונות. ההמלצה המקובלת היא לשלב את לימוד הנחיתה עם אימוני כוח ושיווי משקל, ולא להחליף אותם.</p>
+<section id="watch"><div class="wrap">
+  <h2>סרטונים: נפילות אמיתיות והדרכות מהעולם</h2>
+  <p class="intro">בהתחלה סרטוני מחקר שמנתחים נפילות אמיתיות שתועדו במצלמות של בתי אבות, ואחריהם תוכניות שמלמדות מבוגרים ליפול. תוך כדי צפייה כדאי לחשוב: איך זה היה נראה אצלי?</p>
+  <div class="cards" id="watchList"></div>
 </div></section>
 
-<section id="watch"><div class="wrap">
-  <div class="sh"><span class="n">2</span><h2>צפייה: נפילות אמיתיות והדרכות מהעולם</h2></div>
-  <p class="intro">בחלק הראשון יש סרטוני מחקר שמנתחים נפילות אמיתיות שתועדו במצלמות של בתי אבות. בחלק השני יש תוכניות שמלמדות מבוגרים ליפול. כשאתם צופים, שאלו את עצמכם: איך זה היה נראה בתחום שלי?</p>
-  <div class="cards" id="watchList"></div>
+<section id="read"><div class="wrap">
+  <h2>מחקרים: מה אומר המדע</h2>
+  <p class="intro">לא צריך לקרוא כל מאמר עד הסוף. לכל מקור יש תקציר בעברית; אפשר לפתוח את המקור ולהציץ בתקציר (Abstract) ובמסקנות.</p>
+  <div class="cards" id="readList"></div>
+  <p class="note"><b>חשוב לדעת:</b> הראיות על לימוד נחיתה בטוחה עדיין ראשוניות, ורוב המחקרים קטנים ונעשו בנפילות מכוונות. ההמלצה המקובלת היא לשלב לימוד נחיתה עם אימוני כוח ושיווי משקל, לא במקומם.</p>
 </div></section>
 </main>
 
 <div class="formwrap" id="form"><div class="wrap">
-  <div class="sh"><span class="n">3</span><h2>השאלון</h2></div>
-  <p class="intro">5–8 דקות. התשובות נשלחות ישירות לברק ולעמית בלחיצה אחת. הטיוטה נשמרת בדפדפן, אז אפשר לחזור ולהשלים.</p>
+  <h2>השאלון</h2>
+  <p class="intro">כמה דקות. התשובות מגיעות ישירות אלינו, והטיוטה נשמרת אצלך בדפדפן עד שליחה.</p>
   <form id="q" novalidate>
     <div class="hp" aria-hidden="true"><label>אל תמלאו<input type="text" id="hp" tabindex="-1" autocomplete="off"></label></div>
-    <fieldset>
-      <legend>קצת עליך</legend>
-      <label class="f" for="name">שם מלא *</label><input type="text" id="name" autocomplete="name">
-      <div class="err" id="e-name"></div>
-      <label class="f" for="phone">טלפון</label><input type="tel" id="phone" autocomplete="tel" dir="ltr" style="text-align:right">
-      <label class="f" for="prof">מקצוע או תחום *</label><input type="text" id="prof" placeholder="למשל: מורה למחול, פיזיותרפיסט, מנהלת מתנ״ס">
-      <div class="err" id="e-prof"></div>
-      <label class="f" for="city">איזור או עיר</label><input type="text" id="city">
-    </fieldset>
-    <fieldset>
-      <legend>1. כמה הנושא נוגע לך? *</legend>
+
+    <div class="q">
+      <h3>נעים להכיר</h3>
+      <div class="grid2">
+        <div><label class="f" for="name">שם מלא<span class="req">חובה</span></label><input type="text" id="name" autocomplete="name"><div class="err" id="e-name"></div></div>
+        <div><label class="f" for="prof">מקצוע או תחום<span class="req">חובה</span></label><input type="text" id="prof" placeholder="מורה למחול, פיזיותרפיסטית, רכז ותיקים…"><div class="err" id="e-prof"></div></div>
+        <div><label class="f" for="phone">טלפון</label><input type="tel" id="phone" autocomplete="tel" inputmode="tel" dir="ltr" style="text-align:right"></div>
+        <div><label class="f" for="city">עיר או איזור</label><input type="text" id="city"></div>
+      </div>
+    </div>
+
+    <div class="q">
+      <h3>כמה הנושא נוגע בך?<span class="req">חובה</span></h3>
+      <p class="hint">1 = כמעט לא, 5 = מאוד, זה אישי</p>
       <div class="scale opts" id="touch"></div>
       <div class="err" id="e-touch"></div>
-      <label class="f" for="story">רוצה לשתף למה? (רשות, אפשר גם סיפור אישי או משפחתי)</label><textarea id="story"></textarea>
-    </fieldset>
-    <fieldset>
-      <legend>2. האם את/ה רואה את עצמך עוסק/ת בזה? *</legend>
-      <div class="opts" id="engage"></div>
+      <label class="f" for="story">רוצה לספר למה? אפשר גם סיפור אישי או משפחתי</label><textarea id="story"></textarea>
+    </div>
+
+    <div class="q">
+      <h3>את/ה רואה את עצמך עוסק/ת בזה?<span class="req">חובה</span></h3>
+      <div class="opts" id="engage" style="margin-top:10px"></div>
       <div class="err" id="e-engage"></div>
-    </fieldset>
-    <fieldset>
-      <legend>3. מה תוכל/י לתרום לקידום העניין? (אפשר לבחור כמה)</legend>
+    </div>
+
+    <div class="q">
+      <h3>במה תוכל/י לעזור לקהילה?</h3>
+      <p class="hint">אפשר לבחור כמה</p>
       <div class="opts" id="give"></div>
-      <label class="f" for="giveTxt">פירוט (למשל: איזה מקום, איזה קשר, למי)</label><textarea id="giveTxt"></textarea>
-    </fieldset>
-    <fieldset>
-      <legend>4. למדריכים ולמטפלים: האם תרצו שנפתח קורס מדריכים מקצועי בנושא?</legend>
+      <div class="reveal" id="giveMore"><label class="f" for="giveTxt">כמה מילים על זה: איזה מקום, איזה קשר, למי</label><textarea id="giveTxt"></textarea></div>
+    </div>
+
+    <div class="q">
+      <h3>קורס מדריכים</h3>
+      <p class="hint">למדריכים ולמטפלים: האם תרצו שנפתח קורס מקצועי ללימוד נפילה בטוחה?</p>
       <div class="opts" id="course"></div>
-      <label class="f" for="fmt">איזה פורמט מתאים לך?</label>
-      <select id="fmt"><option value="">בחר/י</option><option>4 ערבים, פעם בשבוע</option><option>ימי שישי בבוקר</option><option>אינטנסיב של יומיים</option><option>שילוב זום ומזרן</option></select>
-    </fieldset>
-    <fieldset>
-      <legend>5. ״נפילה בטוחה דרך ___״</legend>
-      <label class="f" for="idea">איך זה היה נראה בתחום שלך? למי, איפה ובאיזו תדירות?</label><textarea id="idea"></textarea>
-    </fieldset>
-    <fieldset>
-      <legend>6. תובנות משיעורי הבית</legend>
-      <label class="f" for="insight">מה הכי הפתיע או נגע בך במאמרים ובסרטונים?</label><textarea id="insight"></textarea>
-      <label class="f" for="block">מה יכול לעצור אותך, או את הקהילה?</label><textarea id="block"></textarea>
-    </fieldset>
-    <fieldset>
-      <legend>7. עוד</legend>
-      <label class="f" for="who">מי עוד חייב להיות בקהילה? (שמות, תפקידים)</label><textarea id="who"></textarea>
-      <div class="opts" id="retreat" style="margin-top:12px"></div>
-    </fieldset>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <div class="reveal" id="fmtWrap"><label class="f" for="fmt">איזה פורמט הכי מתאים לך?</label>
+      <select id="fmt"><option value="">בחירה</option><option>4 ערבים, פעם בשבוע</option><option>ימי שישי בבוקר</option><option>אינטנסיב של יומיים</option><option>שילוב זום ומזרן</option></select></div>
+    </div>
+
+    <div class="q">
+      <h3>המחשבות שלך</h3>
+      <label class="f" for="idea">איך נפילה בטוחה הייתה נראית בתחום שלך? למי, איפה ובאיזו תדירות?</label><textarea id="idea"></textarea>
+      <label class="f" for="insight">מה הכי הפתיע או נגע בך בסרטונים ובמחקרים?</label><textarea id="insight"></textarea>
+      <label class="f" for="block">מה עלול לעצור אותך, או את הקהילה?</label><textarea id="block"></textarea>
+    </div>
+
+    <div class="q">
+      <h3>ממשיכים הלאה</h3>
+      <label class="f" for="who">מי עוד חייב להיות בקהילה? שמות או תפקידים</label><textarea id="who"></textarea>
+      <div class="opts toggle" id="retreat" style="margin-top:14px"></div>
+    </div>
+
+    <div class="actions">
       <button class="btn" type="submit" id="send">שליחת השאלון</button>
-      <button class="btn sec" type="button" id="clear">ניקוי הטופס</button>
+      <button class="btn sec" type="button" id="clear">ניקוי</button>
     </div>
     <div class="err" id="e-all" role="alert"></div>
   </form>
 
   <div id="done" role="status" tabindex="-1">
-    <h3>תודה! התשובות התקבלו.</h3>
+    <h3>תודה, התשובות התקבלו</h3>
     <p style="margin:0">נתראה בזום 2. אם תרצו לשנות משהו, אפשר לערוך ולשלוח שוב.</p>
     <div class="acts"><button class="btn sec" type="button" id="again">עריכה ושליחה מחדש</button></div>
   </div>
 
   <div id="fallback" aria-live="polite">
-    <p style="margin:0 0 10px"><b>השליחה הישירה לא הצליחה.</b> אפשר לשלוח את אותן תשובות בוואטסאפ או במייל:</p>
+    <p style="margin:0 0 10px"><b>השליחה לא הצליחה.</b> אפשר לשלוח את אותן תשובות בוואטסאפ או במייל:</p>
     <pre id="msg"></pre>
     <div class="acts">
       <a class="btn" id="wa" href="#" target="_blank" rel="noopener">שליחה בוואטסאפ</a>
@@ -184,7 +203,7 @@ footer{padding:26px 0 40px;color:var(--mute);font-size:14px;border-top:1px solid
   </div>
 </div></div>
 
-<footer><div class="wrap">ברק חדד ועמית חדד · קהילת נפילה בטוחה ישראל · תאריך זום 2 יישלח בוואטסאפ.</div></footer>
+<footer><div class="wrap">ברק ועמית חדד · קהילת נפילה בטוחה ישראל</div></footer>
 
 <script>
 {
@@ -229,6 +248,7 @@ $('#readList').innerHTML=READ.map(card).join('');
 $('#watchList').innerHTML=WATCH.map(card).join('');
 const total=READ.length+WATCH.length+1;
 function prog(){const n=Object.values(st.done).filter(Boolean).length;$('#prog').style.width=(n/total*100)+'%';$('#prog').parentElement.setAttribute('aria-valuenow',Math.round(n/total*100));$('#progt').textContent=`${n} מתוך ${total}`}
+function reveal(){$('#giveMore').classList.toggle('on',document.querySelectorAll('input[name=give]:checked').length>0||!!$('#giveTxt').value);const c=(document.querySelector('input[name=course]:checked')||{}).value;$('#fmtWrap').classList.toggle('on',!!c&&c!=='לא כרגע'||!!$('#fmt').value)}
 document.addEventListener('change',e=>{const id=e.target.dataset&&e.target.dataset.done;if(id){st.done[id]=e.target.checked;e.target.closest('.card').classList.toggle('done',e.target.checked);save();prog()}});
 const radios=(el,name,arr,type)=>{$(el).innerHTML=arr.map((o,i)=>`<label><input type="${type}" name="${name}" value="${esc(o)}">${name==='touch'?`<b>${i+1}</b>`:''}<span>${esc(o)}</span></label>`).join('')};
 radios('#touch','touch',TOUCH,'radio');radios('#engage','engage',ENGAGE,'radio');radios('#give','give',GIVE,'checkbox');radios('#course','course',COURSE,'radio');radios('#retreat','retreat',RETREAT,'checkbox');
@@ -236,11 +256,12 @@ const TXT=['name','phone','prof','city','story','giveTxt','fmt','idea','insight'
 const GRP=['touch','engage','give','course','retreat'];
 function collect(){const f={};TXT.forEach(k=>f[k]=$('#'+k).value.trim());GRP.forEach(k=>f[k]=[...document.querySelectorAll(`input[name=${k}]:checked`)].map(i=>i.value));return f}
 function restore(){const f=st.form||{};TXT.forEach(k=>{if(f[k])$('#'+k).value=f[k]});GRP.forEach(k=>(f[k]||[]).forEach(v=>{const i=[...document.querySelectorAll(`input[name=${k}]`)].find(x=>x.value===v);if(i)i.checked=true}))}
-restore();prog();
+restore();prog();reveal();
 const clr=id=>{const e=$('#e-'+id);if(e)e.textContent=''};
 $('#q').addEventListener('input',()=>{st.form=collect();save();['name','prof','touch','engage','all'].forEach(clr)});
-$('#q').addEventListener('change',()=>{st.form=collect();save()});
-$('#clear').addEventListener('click',()=>{$('#q').reset();st.form={};save();$('#fallback').style.display='none'});
+$('#q').addEventListener('change',()=>{st.form=collect();save();reveal();clr('touch');clr('engage')});
+$('#clear').addEventListener('click',()=>{if(!confirmClear())return;$('#q').reset();st.form={};save();reveal();$('#fallback').style.display='none'});
+let clearArm=0;function confirmClear(){const b=$('#clear');if(Date.now()-clearArm<3000){b.textContent='ניקוי';return true}clearArm=Date.now();b.textContent='ללחוץ שוב לניקוי';setTimeout(()=>b.textContent='ניקוי',3000);return false}
 function asText(f){const L=(a,b)=>b?`${a}: ${b}\n`:'';
   return 'שאלון קהילת נפילה בטוחה\n\n'+L('שם',f.name)+L('טלפון',f.phone)+L('מקצוע',f.prof)+L('איזור',f.city)+'\n'+
    L('כמה זה נוגע לי (1–5)',(TOUCH.indexOf(f.touch[0])+1)+' · '+f.touch[0])+L('למה',f.story)+L('האם אעסוק בזה',f.engage.join(', '))+
@@ -253,7 +274,7 @@ $('#q').addEventListener('submit',async e=>{
   if(!f.prof){$('#e-prof').textContent='נא לכתוב מקצוע או תחום';ok=false}
   if(!f.touch.length){$('#e-touch').textContent='נא לבחור מספר בין 1 ל־5';ok=false}
   if(!f.engage.length){$('#e-engage').textContent='נא לבחור תשובה';ok=false}
-  if(!ok){$('#e-all').textContent='חסרים שדות חובה (מסומנים בכוכבית)';const first=document.querySelector('.err:not(:empty)');if(first)first.scrollIntoView({block:'center'});return}
+  if(!ok){$('#e-all').textContent='חסרים כמה שדות חובה';const first=document.querySelector('.err:not(:empty)');if(first)first.scrollIntoView({block:'center'});return}
   const b=$('#send');b.disabled=true;b.textContent='שולח…';$('#fallback').style.display='none';
   let sent=false;
   try{

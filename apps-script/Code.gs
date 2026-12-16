@@ -57,6 +57,7 @@ function findRow_(s, id) {
 function doGet(e) {
   if ((e.parameter.key || '') !== key_()) return out_({ ok: false, error: 'key' });
   if (e.parameter.lookup) return out_(Object.assign({ ok: true }, lookup_(e.parameter.lookup)));
+  if (e.parameter.survey) return out_(surveyRows_());
   if (e.parameter.bookSize) return out_({ ok: true, total: bookRaw_().length });
   return out_(readAll_());
 }
@@ -159,4 +160,12 @@ function survey_(b) {
       j(f.engage), j(f.give), t(f.giveTxt), j(f.course), t(f.fmt, 80), t(f.idea), t(f.insight), t(f.block), t(f.who), (f.retreat || []).length ? 'כן' : '']);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+
+/* תשובות השאלון לדשבורד (רק עם סיסמה) */
+function surveyRows_() {
+  const sh = SpreadsheetApp.getActive().getSheetByName(SURVEY);
+  if (!sh || sh.getLastRow() < 2) return { ok: true, cols: SURVEY_COLS, rows: [] };
+  const v = sh.getRange(2, 1, sh.getLastRow() - 1, SURVEY_COLS.length).getDisplayValues();
+  return { ok: true, cols: SURVEY_COLS, rows: v.filter(r => r[1]) };
 }
