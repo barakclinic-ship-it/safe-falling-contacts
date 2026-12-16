@@ -38,7 +38,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <input id="q" type="search" placeholder="חיפוש שם, עיר, תחום" aria-label="חיפוש">
     <button class="btn k" id="add" type="button">+ איש קשר</button>
     <button class="btn" id="phones" type="button">רשימת טלפונים</button>
-    <button class="btn" id="waBtn" type="button">וואטסאפ אישי</button>
+    <button class="btn" id="refreshPh" type="button">ריענון טלפונים</button>
     <button class="btn" id="xlsx" type="button">ייצוא לאקסל</button>
     <button class="btn" id="csvBtn" type="button">טלפונים מ־CSV</button><input type="file" id="csvIn" accept=".csv,text/csv" hidden>
     <button class="btn" id="addPool" type="button">+ מאגר</button>
@@ -80,8 +80,6 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .imt th{position:sticky;top:0;background:var(--bg);font-weight:700}
 .imt td.ph{direction:ltr;text-align:left;font-variant-numeric:tabular-nums}
 .imt input{width:18px;height:18px}
-.wa-go{display:inline-block;border:1px solid var(--ink);border-radius:4px;padding:5px 12px;color:var(--ink);text-decoration:none;font-weight:500;white-space:nowrap}
-.wa-go.done{background:var(--ink);color:var(--bg)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;max-width:90vw}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 .toast.err{background:#b3261e}
@@ -105,27 +103,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="list" id="pvL"></div>
 </section>
 <div class="toast" id="toast" role="status"></div>
-<dialog id="wa" aria-labelledby="waT" style="width:min(680px,94vw)">
-  <div class="dh"><h2 id="waT">וואטסאפ אישי</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
-  <div class="db">
-    <label>מאגר<select id="w_pool"></select></label>
-    <label class="chk" style="align-self:end"><input type="checkbox" id="w_not" checked> רק מי שעוד לא הוזמן/ה</label>
-    <label class="w">נוסח ההודעה <span style="color:var(--mute)">· {שם} = שם פרטי, {שם מלא} = שם ושם משפחה</span><textarea id="w_txt" style="min-height:120px"></textarea></label>
-    <div class="w" id="w_prev" style="background:var(--soft);border-radius:6px;padding:10px 12px;font-size:14px;white-space:pre-wrap"></div>
-    <div class="w" id="w_info" style="font-size:13px;color:var(--mute)"></div>
-    <div class="w" style="border:1px solid var(--ink);border-radius:6px;padding:10px 12px">
-      <div style="font-weight:700;margin-bottom:6px">שליחה אוטומטית ברוסטר</div>
-      <div style="display:flex;gap:10px;align-items:end;flex-wrap:wrap">
-        <label>כמה<input id="w_n" type="number" min="1" value="100" style="width:90px"></label>
-        <button class="btn k" type="button" id="w_copy">העתקת רשימה + נוסח</button>
-        <button class="btn" type="button" id="w_mark">סימון שהוזמנו</button>
-      </div>
-      <div id="w_prog" style="font-size:13px;color:var(--mute);margin-top:8px">מעתיק שורות "שם, טלפון". ברוסטר: מדביקים בתיבת המספרים, מדביקים את הנוסח (עם {שם}) בתיבת ההודעה ולוחצים שליחה.</div>
-    </div>
-    <div class="w" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" type="button" id="w_all">ידני: אחד אחרי השני</button><span id="w_step" style="font-size:13px;color:var(--mute)"></span></div>
-    <div class="w" style="max-height:38vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px"><table class="imt" id="w_tb"></table></div>
-  </div>
-</dialog>
+
 <dialog id="im" aria-labelledby="imT" style="width:min(640px,94vw)">
   <div class="dh"><h2 id="imT">טלפונים מאנשי הקשר</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
   <div style="padding:14px 20px">
@@ -204,12 +182,12 @@ dialog::backdrop{background:rgba(0,0,0,.35)}
   <div class="dh"><h2 id="phT">רשימת טלפונים</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
   <div class="db">
     <label>מאגר<select id="p_pool"></select></label>
-    <label>פורמט<select id="p_fmt"><option value="il">050-1234567</option><option value="raw">0501234567</option><option value="intl">972501234567 (וואטסאפ)</option></select></label>
+    <label>פורמט<select id="p_fmt"><option value="rooster">לרוסטר: שם, טלפון בכל שורה</option><option value="il">050-1234567</option><option value="raw">0501234567</option><option value="intl">972501234567 (וואטסאפ)</option></select></label>
     <label class="chk w"><input type="checkbox" id="p_inv"> רק מי שעוד לא הוזמן/ה</label>
-    <label class="w">מופרדים בפסיק<textarea id="p_out" class="out" readonly></textarea></label>
+    <label class="w"><span id="p_lbl">מופרדים בפסיק</span><textarea id="p_out" class="out" readonly></textarea></label>
     <div class="err" id="p_info" style="color:var(--mute)"></div>
   </div>
-  <div class="df"><span></span><button class="btn k" type="button" id="p_copy">העתקה</button></div>
+  <div class="df"><button class="btn" type="button" id="p_mark">סימון כולם כ״הוזמן״</button><button class="btn k" type="button" id="p_copy">העתקה</button></div>
 </dialog>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -384,17 +362,27 @@ $('#addPool').addEventListener('click',()=>{
 });
 
 /* phones */
+let phSel=[];
 function buildPhones(){
   const pl=$('#p_pool').value,f=$('#p_fmt').value,onlyNot=$('#p_inv').checked;
   const sel=[...people.values()].filter(p=>(!pl||poolOf(p)===pl)&&(!onlyNot||!p.invited));
-  const out=[...new Set(sel.map(p=>fmt(p.phone,f)).filter(Boolean))];
-  $('#p_out').value=out.join(', ');
+  let out;
+  if(f==='rooster'){const seen=new Set();out=sel.filter(p=>!p.isGroup&&norm(p.phone)).filter(p=>{const k=norm(p.phone);if(seen.has(k))return false;seen.add(k);return true}).map(p=>`${p.name}, ${fmt(p.phone,'intl')}`);$('#p_out').value=out.join('\n');$('#p_lbl').textContent='שורה לכל אדם · מדביקים ברוסטר בתיבת המספרים, ובהודעה כותבים {שם}'}
+  else{out=[...new Set(sel.map(p=>fmt(p.phone,f)).filter(Boolean))];$('#p_out').value=out.join(', ');$('#p_lbl').textContent='מופרדים בפסיק'}
+  phSel=sel.filter(p=>norm(p.phone)&&!p.isGroup);
   const miss=sel.filter(p=>!norm(p.phone)).length;
   $('#p_info').textContent=`${out.length} מספרים${miss?` · ל־${miss} אנשי קשר אין טלפון`:''}`;
 }
-function openPhones(pl){$('#p_pool').value=pl||'';buildPhones();$('#ph').showModal()}
+function openPhones(pl){$('#p_pool').value=pl||'';$('#p_mark').dataset.sure='';$('#p_mark').textContent='סימון כולם כ״הוזמן״';buildPhones();$('#ph').showModal()}
 $('#phones').addEventListener('click',()=>openPhones(''));
 ['p_pool','p_fmt','p_inv'].forEach(i=>$('#'+i).addEventListener('change',buildPhones));
+$('#p_mark').addEventListener('click',async()=>{
+  const b=$('#p_mark'),list=phSel.filter(p=>!p.invited);if(!list.length){toast('כולם ברשימה כבר מסומנים');return}
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent=`ללחוץ שוב: לסמן ${list.length}`;return}
+  b.dataset.sure='';b.textContent='סימון כולם כ״הוזמן״';
+  let ok=0;for(const p of list){const doc={...p,invited:true};people.set(p.id,doc);const d=await api({action:'upsert',person:doc});if(d&&d.ok)ok++}
+  toast(`${ok} סומנו "הוזמן"`);buildPhones();
+});
 $('#p_copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#p_out').value);$('#p_info').textContent='הועתק'}catch(e){$('#p_out').select();$('#p_info').textContent='סמנו את הטקסט והעתיקו ידנית (Ctrl+C)'}});
 
 /* excel */
@@ -519,6 +507,7 @@ $('#csvIn').addEventListener('change',async e=>{
   const L=(t,a)=>a.length?`<b>${t} (${a.length}):</b> ${a.map(esc).join(' · ')}<br>`:'';
   $('#imSkip').innerHTML=L('לא נמצאו באנשי הקשר',skip.none)+L('כמה אנשים עם אותו שם',skip.many)+L('רק שם פרטי',skip.short)+L('כבר יש מספר אחר',skip.has)+L('כבר עם אותו מספר',skip.same)||'אין';
   {const n=imRows.filter(r=>!r.fuzzy).length;$('#imGo').disabled=!n;$('#imGo').textContent=`עדכון ${n}`}$('#imProg').textContent='';
+  $('#imT').textContent='טלפונים מאנשי הקשר';
   $('#im').showModal();
   // share with the other partner: send name+phone pairs to the private phone book behind the sheet's script
   $('#imShare').textContent='שומר בספר הטלפונים המשותף…';
@@ -537,64 +526,6 @@ $('#imGo').addEventListener('click',async()=>{
     const d=await api({action:'upsert',person:doc});if(d&&d.ok)ok++;
   }
   $('#im').close();render();toast(ok===sel.length?`${ok} מספרי טלפון נכנסו בהצלחה`:`נשמרו ${ok} מתוך ${sel.length}. נסו שוב את השאר.`,ok!==sel.length);
-});
-
-/* personal WhatsApp: one wa.me link per person, message with their name */
-const WA_DEF='היי {שם}, זה ברק חדד.\nאנחנו מקימים קהילה של מדריכים ומטפלים שמלמדים נפילה בטוחה, ואשמח מאוד שתהיה/י חלק ממנה.\nנפגשים בזום קצר להכיר – אשלח פרטים. מתאים לך?';
-const first=n=>String(n||'').trim().split(/\s+/)[0]||'';
-const isMob=/Mobi|Android|iPhone/i.test(navigator.userAgent);
-const waUrl=(p,t)=>(isMob?`https://wa.me/${fmt(p.phone,'intl')}?text=`:`https://web.whatsapp.com/send?phone=${fmt(p.phone,'intl')}&text=`)+encodeURIComponent(fill(t,p));
-let waQ=[],waI=0;
-const fill=(t,p)=>t.replace(/\{שם מלא\}/g,p.name).replace(/\{שם\}/g,first(p.name));
-function waBuild(){
-  const pl=$('#w_pool').value,onlyNot=$('#w_not').checked,t=$('#w_txt').value;
-  try{localStorage.setItem('sfc-wa',t)}catch(e){}
-  const sel=[...people.values()].filter(p=>!p.isGroup&&(!pl||poolOf(p)===pl)&&(!onlyNot||!p.invited)).sort((a,b)=>String(a.name).localeCompare(b.name,'he'));
-  const ok=sel.filter(p=>norm(p.phone).length>=9),miss=sel.length-ok.length;
-  $('#w_prev').textContent=ok[0]?fill(t,ok[0]):fill(t,{name:'דנה כהן'});
-  $('#w_info').textContent=`${ok.length} אנשים עם טלפון`+(miss?` · ${miss} בלי טלפון (לא ברשימה)`:'')+' · לחיצה על "שליחה" פותחת וואטסאפ עם ההודעה מוכנה, ומסמנת "הוזמן".';
-  waQ=ok.filter(p=>!p.invited);waI=0;waStep();if(+$('#w_n').value>waQ.length)$('#w_n').value=Math.max(1,Math.min(100,waQ.length));
-  $('#w_tb').innerHTML='<tr><th>שם</th><th>טלפון</th><th></th></tr>'+ok.map(p=>`<tr><td>${esc(p.name)}</td><td class="ph">${esc(fmt(p.phone,'il'))}</td><td><a class="wa-go${p.invited?' done':''}" target="sfc-wa" rel="noopener" data-id="${esc(p.id)}" href="${waUrl(p,t)}">${p.invited?'נשלח ✓':'שליחה'}</a></td></tr>`).join('');
-}
-$('#waBtn').addEventListener('click',()=>{
-  $('#w_pool').innerHTML='<option value="">כל המאגרים</option>'+pools.map(p=>`<option${p===openPool?' selected':''}>${esc(p)}</option>`).join('');
-  let t='';try{t=localStorage.getItem('sfc-wa')||''}catch(e){}$('#w_txt').value=t||WA_DEF;
-  waBuild();$('#wa').showModal();
-});
-['w_pool','w_not'].forEach(i=>$('#'+i).addEventListener('change',waBuild));
-let wt;$('#w_txt').addEventListener('input',()=>{clearTimeout(wt);wt=setTimeout(waBuild,250)});
-function waStep(){const b=$('#w_all');
-  if(!waQ.length){b.disabled=true;b.textContent='שליחה לכולם';$('#w_step').textContent='אין למי לשלוח';return}
-  b.disabled=false;
-  if(waI===0){b.textContent=`ידני: אחד אחרי השני (${waQ.length})`;$('#w_step').textContent='כל לחיצה פותחת את הצ׳אט הבא באותה לשונית של וואטסאפ. שם לוחצים Enter לשליחה.';return}
-  if(waI>=waQ.length){b.textContent='סיימנו ✓';b.disabled=true;$('#w_step').textContent=`נפתחו ${waQ.length} הודעות`;return}
-  b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא';}
-$('#w_all').addEventListener('click',()=>{
-  const p=waQ[waI];if(!p)return;
-  window.open(waUrl(p,$('#w_txt').value),'sfc-wa');
-  const a=$('#w_tb').querySelector(`.wa-go[data-id="${CSS.escape(p.id)}"]`);if(a){a.classList.add('done');a.textContent='נשלח ✓'}
-  if(!p.invited)save({...p,invited:true},`${p.name} סומן/ה "הוזמן"`);
-  waI++;
-  if(waI<waQ.length){const b=$('#w_all');b.textContent=`הבא: ${waQ[waI].name} (${waI+1}/${waQ.length})`;$('#w_step').textContent='אחרי ששלחת בוואטסאפ, חזור לכאן ולחץ על הבא'}else waStep();
-});
-$('#w_tb').addEventListener('click',e=>{const a=e.target.closest('.wa-go');if(!a)return;const p=people.get(a.dataset.id);a.classList.add('done');a.textContent='נשלח ✓';if(p&&!p.invited)save({...p,invited:true},`${p.name} סומן/ה "הוזמן"`)});
-
-/* Rooster handoff: copy "name, phone" lines for the next N, then mark them invited */
-let roosterBatch=[];
-function nBatch(){const n=Math.min(waQ.length,Math.max(1,+$('#w_n').value||1));return waQ.slice(0,n)}
-$('#w_copy').addEventListener('click',async()=>{
-  roosterBatch=nBatch();if(!roosterBatch.length){toast('אין למי לשלוח',true);return}
-  const lines=roosterBatch.map(p=>`${p.name}, ${fmt(p.phone,'intl')}`).join('\n');
-  try{await navigator.clipboard.writeText(lines);toast(`הועתקו ${roosterBatch.length} שורות. עכשיו להדביק ברוסטר`)}catch(e){toast('ההעתקה נחסמה. נסו שוב',true);return}
-  $('#w_prog').innerHTML=`הועתקו <b>${roosterBatch.length}</b> אנשים. 1) מדביקים ברוסטר בתיבת המספרים. 2) <button type="button" class="btn" id="w_copyTxt" style="min-height:30px;padding:2px 10px">העתקת הנוסח</button> ומדביקים בתיבת ההודעה. 3) כשהשליחה מסתיימת – "סימון שהוזמנו".`;
-  $('#w_copyTxt').onclick=async()=>{try{await navigator.clipboard.writeText($('#w_txt').value);toast('הנוסח הועתק')}catch(e){}};
-});
-$('#w_mark').addEventListener('click',async()=>{
-  const b=roosterBatch.length?roosterBatch:[];if(!b.length){toast('קודם מעתיקים רשימה',true);return}
-  if($('#w_mark').dataset.sure!=='1'){$('#w_mark').dataset.sure='1';$('#w_mark').textContent=`ללחוץ שוב: לסמן ${b.length}`;return}
-  $('#w_mark').dataset.sure='';$('#w_mark').textContent='סימון שהוזמנו';
-  let ok=0;for(const p0 of b){const p=people.get(p0.id);if(!p||p.invited)continue;const doc={...p,invited:true};people.set(p.id,doc);const d=await api({action:'upsert',person:doc});if(d&&d.ok)ok++}
-  roosterBatch=[];toast(`${ok} סומנו "הוזמן"`);waBuild();
 });
 
 /* editor: look the name up in the saved address book */
@@ -622,6 +553,40 @@ async function phoneHint(){
 $('#f_hint').addEventListener('click',e=>{const b=e.target.closest('[data-ph]');if(!b)return;$('#f_phone').value=fmt(b.dataset.ph,'il');autoFilled=false;$('#f_hint').textContent='✓ נבחר'});
 $('#f_name').addEventListener('input',()=>{clearTimeout(hintT);hintT=setTimeout(phoneHint,300)});
 $('#f_phone').addEventListener('input',()=>{autoFilled=false});
+
+/* refresh phones: everyone without a phone, against the contacts the system already knows (this browser + shared book) */
+$('#refreshPh').addEventListener('click',async()=>{
+  const btn=$('#refreshPh');if(btn.disabled)return;
+  const todo=[...people.values()].filter(p=>!p.isGroup&&!norm(p.phone));
+  if(!todo.length){toast('לכולם כבר יש טלפון');return}
+  btn.disabled=true;
+  imRows=[];const skip={short:[],none:[],many:[],has:[],same:[]};let k=0;
+  for(const p of todo){
+    btn.textContent=`בודק ${++k}/${todo.length}…`;
+    let f=BOOK.length?findIn(BOOK,p.name):{status:'none'};
+    if(f.status==='many')f.hits=[...new Map(f.hits.map(x=>[x.ph,x])).values()];
+    if(f.status==='none'){const d=await lookupServer(p.name);
+      if(d&&d.status==='one')f={status:'one',ph:d.ph,cname:d.cname,fuzzy:d.fuzzy};
+      else if(d&&d.status==='many')f={status:'many',hits:d.options};
+      else if(d&&d.status==='short')f={status:'short'}}
+    if(f.status==='short')skip.short.push(p.name);
+    else if(f.status==='many')skip.many.push(p.name+' ('+f.hits.slice(0,3).map(h=>h.name).join(' / ')+')');
+    else if(f.status==='one'){const same=f.cname===nname(p.name);imRows.push({id:p.id,name:p.name,phone:f.ph,en:same?'':f.cname,fuzzy:f.fuzzy})}
+    else skip.none.push(p.name);
+  }
+  btn.disabled=false;btn.textContent='ריענון טלפונים';
+  imRows.sort((a,b)=>(!!a.fuzzy)-(!!b.fuzzy));
+  const nF=imRows.filter(r=>r.fuzzy).length;
+  if(!imRows.length){toast(`נבדקו ${todo.length} בלי טלפון – לא נמצאו התאמות חדשות`);return}
+  $('#imT').textContent='ריענון טלפונים';
+  $('#imSum').innerHTML=`נבדקו <b>${todo.length}</b> אנשים בלי טלפון מול אנשי הקשר שהמערכת מכירה.<br><b>${imRows.length-nF}</b> התאמות בטוחות – מסומנות.`+(nF?`<br><b>${nF}</b> התאמות לפי צליל – <u>לא מסומנות</u>, בדקו וסמנו.`:'');
+  $('#imShare').textContent='';
+  $('#imTb').innerHTML='<tr><th></th><th>שם</th><th>באנשי הקשר</th><th>טלפון</th></tr>'+imRows.map((r,i)=>`<tr><td><input type="checkbox" ${r.fuzzy?'':'checked'} data-i="${i}" aria-label="לעדכן את ${esc(r.name)}"></td><td>${esc(r.name)}</td><td${r.en&&!/[֐-׿]/.test(r.en)?' dir="ltr" style="text-align:right"':''}>${r.en?esc(r.en):'זהה'}</td><td class="ph">${esc(fmt(r.phone,'il'))}</td></tr>`).join('');
+  const L=(t,a)=>a.length?`<b>${t} (${a.length}):</b> ${a.map(esc).join(' · ')}<br>`:'';
+  $('#imSkip').innerHTML=L('לא נמצאו',skip.none)+L('כמה אפשרויות',skip.many)+L('רק שם פרטי',skip.short)||'אין';
+  {const n=imRows.filter(r=>!r.fuzzy).length;$('#imGo').disabled=!n;$('#imGo').textContent=`עדכון ${n}`}$('#imProg').textContent='';
+  $('#im').showModal();
+});
 
 /* boot */
 render();
