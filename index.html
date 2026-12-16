@@ -441,7 +441,7 @@ $('#csvIn').addEventListener('change',async e=>{
     const buf=new Uint8Array(await f.arrayBuffer());
     if(buf[0]==0xFF&&buf[1]==0xFE)text=new TextDecoder('utf-16le').decode(buf);
     else if(buf[0]==0xFE&&buf[1]==0xFF)text=new TextDecoder('utf-16be').decode(buf);
-    else{text=new TextDecoder('utf-8').decode(buf);if(/�/.test(text))text=new TextDecoder('windows-1255').decode(buf)}
+    else{text=new TextDecoder('utf-8').decode(buf);const bad=(text.match(/\uFFFD/g)||[]).length,heb=(text.match(/[\u05D0-\u05EA]/g)||[]).length;if(bad>heb/50+5)text=new TextDecoder('windows-1255').decode(buf)}
   }catch(err){toast('לא הצלחתי לקרוא את הקובץ',true);return}
   // Excel sometimes saves with ; or tab instead of ,
   const head=text.split(/\r?\n/)[0]||'';
