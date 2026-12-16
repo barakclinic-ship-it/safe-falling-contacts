@@ -69,7 +69,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .pvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
 .pvh h2{font-size:24px;margin-inline-end:auto}
 .pvh h2 small{font-family:Heebo,sans-serif;font-size:14px;color:var(--mute);margin-inline-start:8px}
-.list{display:flex;flex-wrap:wrap;gap:6px}
+.list{display:block}
+.grp-h{font-size:13px;font-weight:700;margin:8px 0 6px;padding-bottom:3px;border-bottom:1px solid var(--line)}
+.grp-h:first-child{margin-top:0}
+.grp-h small{font-weight:400;color:var(--mute)}
+.grp-l{display:flex;flex-wrap:wrap;gap:6px}
 .empty{color:var(--mute);font-size:14px}
 .imt{width:100%;border-collapse:collapse;font-size:14px}
 .imt td,.imt th{padding:6px 10px;border-bottom:1px solid var(--line);text-align:right}
@@ -224,12 +228,18 @@ function list(){const q=$('#q').value.trim().toLowerCase();return[...people.valu
 function poolOf(p){return pools.includes(p.pool)?p.pool:pools[0]}
 
 let openPool=null;
+// people with a phone first, then without – each under its own small heading
+function split(items){
+  const yes=items.filter(p=>norm(p.phone)),no=items.filter(p=>!norm(p.phone));
+  const g=(t,a)=>a.length?`<div class="grp-h">${t} <small>${a.length}</small></div><div class="grp-l">${a.map(card).join('')}</div>`:'';
+  return g('עם טלפון',yes)+g('בלי טלפון',no);
+}
 function render(){
   const all=[...people.values()],q=$('#q').value.trim();
   const INB=pools[0];$('#inbox').dataset.pool=INB;
   const inItems=list().filter(p=>poolOf(p)===INB);
   $('#inT').innerHTML=esc(INB)+`<small>${inItems.length}</small>`;
-  $('#inL').innerHTML=inItems.length?inItems.map(card).join(''):'<span class="empty">הכול ממוין</span>';
+  $('#inL').innerHTML=inItems.length?split(inItems):'<span class="empty">הכול ממוין</span>';
   $('#tiles').innerHTML=pools.slice(1).map(pl=>{const n=all.filter(p=>poolOf(p)===pl).length;
     return `<button type="button" class="tile${openPool===pl&&!q?' on':''}" draggable="true" data-pool="${esc(pl)}" aria-pressed="${openPool===pl}"><span class="t">${esc(pl)}</span><span class="c">${n}</span></button>`}).join('');
   const pv=$('#pv');
@@ -237,7 +247,7 @@ function render(){
     const items=q?list():list().filter(p=>poolOf(p)===openPool);
     $('#pvT').innerHTML=(q?'תוצאות חיפוש':esc(openPool))+`<small>${items.length}</small>`;
     $('#pvAdd').hidden=!!q;$('#pvPh').hidden=!!q;$('#pvDel').hidden=!!q;resetDel();
-    $('#pvL').innerHTML=items.length?items.map(card).join(''):'<span class="empty">'+(q?'לא נמצא':'אין עדיין אנשים במאגר הזה')+'</span>';
+    $('#pvL').innerHTML=items.length?split(items):'<span class="empty">'+(q?'לא נמצא':'אין עדיין אנשים במאגר הזה')+'</span>';
     pv.hidden=false;
   }else pv.hidden=true;
   summary();
