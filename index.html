@@ -436,21 +436,35 @@ let imRows=[];
 $('#csvBtn').addEventListener('click',()=>$('#csvIn').click());
 $('#csvIn').addEventListener('change',async e=>{
   const f=e.target.files[0];e.target.value='';if(!f)return;
-  let rows;try{rows=parseCSV(await f.text())}catch(err){toast('לא הצלחתי לקרוא את הקובץ',true);return}
+  // read with the right encoding: UTF-8 / UTF-16 / Windows-1255 (Hebrew Excel & Outlook)
+  let text;try{
+    const buf=new Uint8Array(await f.arrayBuffer());
+    if(buf[0]==0xFF&&buf[1]==0xFE)text=new TextDecoder('utf-16le').decode(buf);
+    else if(buf[0]==0xFE&&buf[1]==0xFF)text=new TextDecoder('utf-16be').decode(buf);
+    else{text=new TextDecoder('utf-8').decode(buf);if(/�/.test(text))text=new TextDecoder('windows-1255').decode(buf)}
+  }catch(err){toast('לא הצלחתי לקרוא את הקובץ',true);return}
+  // Excel sometimes saves with ; or tab instead of ,
+  const head=text.split(/\r?\n/)[0]||'';
+  if(!head.includes(',')){const d=head.includes('\t')?'\t':head.includes(';')?';':null;if(d)text=text.split(d).join(',')}
+  let rows;try{rows=parseCSV(text)}catch(err){toast('לא הצלחתי לקרוא את הקובץ',true);return}
   if(rows.length<2){toast('הקובץ ריק',true);return}
-  const H=rows[0].map(h=>h.trim()),ix=k=>H.indexOf(k);
-  const iName=ix('Name'),iF=[ix('First Name'),ix('Given Name')].find(i=>i>=0),iM=[ix('Middle Name'),ix('Additional Name')].find(i=>i>=0),iL=[ix('Last Name'),ix('Family Name')].find(i=>i>=0);
-  const iPh=H.map((h,i)=>/^Phone \d+ - Value$/.test(h)?i:-1).filter(i=>i>=0);
-  if(!iPh.length||(iName<0&&iF==null)){toast('זה לא נראה כמו ייצוא של Google Contacts',true);return}
+  const H=rows[0].map(h=>h.replace(/^﻿/,'').trim()),low=H.map(h=>h.toLowerCase());
+  const find=(...names)=>{for(const n of names){const i=low.indexOf(n.toLowerCase());if(i>=0)return i}return null};
+  const iName=find('Name','Display Name','Full Name','File As','שם','שם מלא','שם תצוגה')??-1,
+        iF=find('First Name','Given Name','שם פרטי'),iM=find('Middle Name','Additional Name','שם אמצעי'),iL=find('Last Name','Family Name','Surname','שם משפחה');
+  const iPh=low.map((h,i)=>(/phone|mobile|cell|טלפון|נייד|סלולרי/.test(h)&&!/label|type|סוג|fax|פקס/.test(h))?i:-1).filter(i=>i>=0);
+  if(!iPh.length||(iName<0&&iF==null)){toast('לא מצאתי בקובץ עמודות של שם וטלפון. כותרות: '+H.slice(0,6).join(' | '),true);return}
+  let nRows=0,nPh=0;const sample=[];
   const book=new Map(),en=new Map();
   for(const r of rows.slice(1)){
-    const full=nname(iName>=0&&r[iName]?r[iName]:[r[iF],iM!=null?r[iM]:'',iL!=null?r[iL]:''].filter(Boolean).join(' '));if(!full)continue;
-    const ph=iPh.flatMap(i=>String(r[i]||'').split(':::')).map(x=>norm(x)).filter(d=>d.length>=9);if(!ph.length)continue;
+    const full=nname(iName>=0&&r[iName]?r[iName]:[iF!=null?r[iF]:'',iM!=null?r[iM]:'',iL!=null?r[iL]:''].filter(Boolean).join(' '));if(!full)continue;
+    nRows++;if(sample.length<3)sample.push(full);
+    const ph=iPh.flatMap(i=>String(r[i]||'').split(/:::|;|\/|,/)).map(x=>norm(x)).filter(d=>d.length>=9&&d.length<=10);if(!ph.length)continue;nPh++;
     const mob=ph.find(d=>/^05\d{8}$/.test(d))||ph[0];
     if(!book.has(full))book.set(full,new Set());book.get(full).add(mob);
-    {const raw=(iName>=0&&r[iName]?r[iName]:[r[iF],iM!=null?r[iM]:'',iL!=null?r[iL]:''].filter(Boolean).join(' '));const isHe=/[\u0590-\u05FF]/.test(raw);const k=isHe?keyHe(raw):/[a-z]/i.test(raw)?keyEn(nname(raw)):[];if(k.length>=2&&k.every(x=>x)){const kk=k.join('|');if(!en.has(kk))en.set(kk,[]);en.get(kk).push({name:full,ph:mob})}}
+    {const raw=(iName>=0&&r[iName]?r[iName]:[iF!=null?r[iF]:'',iM!=null?r[iM]:'',iL!=null?r[iL]:''].filter(Boolean).join(' '));const isHe=/[\u0590-\u05FF]/.test(raw);const k=isHe?keyHe(raw):/[a-z]/i.test(raw)?keyEn(nname(raw)):[];if(k.length>=2&&k.every(x=>x)){const kk=k.join('|');if(!en.has(kk))en.set(kk,[]);en.get(kk).push({name:full,ph:mob})}}
   }
-  imRows=[];const skip={short:[],none:[],many:[],has:[]};
+  imRows=[];const skip={short:[],none:[],many:[],has:[],same:[]};
   for(const p of [...people.values()].filter(p=>!p.isGroup)){
     const n=nname(p.name);
     if(n.split(' ').length<2){skip.short.push(p.name);continue}
@@ -458,20 +472,21 @@ $('#csvIn').addEventListener('change',async e=>{
     if(!m){
       const k=keyHe(p.name);const hit=k.every(x=>x)&&k.join('').length>=3?en.get(k.join('|')):null;
       const phs=hit?[...new Set(hit.map(h=>h.ph))]:[];
-      if(phs.length===1&&!norm(p.phone)){imRows.push({id:p.id,name:p.name,phone:phs[0],en:hit[0].name});continue}
+      if(phs.length===1&&norm(p.phone)){if(norm(p.phone)===phs[0])skip.same.push(p.name);else skip.has.push(p.name+' (בגיליון '+fmt(p.phone,'il')+', באנשי הקשר '+hit[0].name+' '+fmt(phs[0],'il')+')');continue}
+      if(phs.length===1){imRows.push({id:p.id,name:p.name,phone:phs[0],en:hit[0].name});continue}
       if(phs.length>1){skip.many.push(p.name+' (לפי צליל)');continue}
       skip.none.push(p.name);continue}
     if(m.size>1){skip.many.push(p.name);continue}
     const ph=[...m][0];
-    if(norm(p.phone)){if(norm(p.phone)!==ph)skip.has.push(p.name+' (בגיליון '+fmt(p.phone,'il')+', באנשי הקשר '+fmt(ph,'il')+')');continue}
+    if(norm(p.phone)){if(norm(p.phone)===ph)skip.same.push(p.name);else skip.has.push(p.name+' (בגיליון '+fmt(p.phone,'il')+', באנשי הקשר '+fmt(ph,'il')+')');continue}
     imRows.push({id:p.id,name:p.name,phone:ph});
   }
   imRows.sort((a,b)=>(!!a.en)-(!!b.en));
   const nEn=imRows.filter(r=>r.en).length;
-  $('#imSum').innerHTML=`<b>${imRows.length-nEn}</b> התאמות בטוחות בעברית (שם ושם משפחה זהים, מספר אחד) – מסומנות.`+(nEn?`<br><b>${nEn}</b> התאמות לפי צליל – שם באנגלית או כתיב קצת שונה (גרש, ו/י) – <u>לא מסומנות</u>. בדקו את השם בעמודה "באנשי הקשר" וסמנו מי שנכון.`:'')+'<br><span style="color:var(--mute)">הקובץ נקרא רק בדפדפן ולא נשמר.</span>';
+  $('#imSum').innerHTML=`<b>${imRows.length-nEn}</b> התאמות בטוחות בעברית (שם ושם משפחה זהים, מספר אחד) – מסומנות.`+(nEn?`<br><b>${nEn}</b> התאמות לפי צליל – שם באנגלית או כתיב קצת שונה (גרש, ו/י) – <u>לא מסומנות</u>. בדקו את השם בעמודה "באנשי הקשר" וסמנו מי שנכון.`:'')+`<br><span style="color:var(--mute)">בקובץ: ${nRows} אנשי קשר, ${nPh} עם טלפון (לדוגמה: ${sample.map(esc).join(', ')||'—'}). ${skip.same.length} כבר עם אותו מספר בגיליון. הקובץ נקרא רק בדפדפן ולא נשמר.</span>`;
   $('#imTb').innerHTML='<tr><th></th><th>שם</th><th>באנשי הקשר</th><th>טלפון</th></tr>'+imRows.map((r,i)=>`<tr><td><input type="checkbox" ${r.en?'':'checked'} data-i="${i}" aria-label="לעדכן את ${esc(r.name)}"></td><td>${esc(r.name)}</td><td${r.en&&!/[\u0590-\u05FF]/.test(r.en)?' dir="ltr" style="text-align:right"':''}>${r.en?esc(r.en):'זהה'}</td><td class="ph">${esc(fmt(r.phone,'il'))}</td></tr>`).join('');
   const L=(t,a)=>a.length?`<b>${t} (${a.length}):</b> ${a.map(esc).join(' · ')}<br>`:'';
-  $('#imSkip').innerHTML=L('לא נמצאו באנשי הקשר',skip.none)+L('כמה אנשים עם אותו שם',skip.many)+L('רק שם פרטי',skip.short)+L('כבר יש מספר אחר',skip.has)||'אין';
+  $('#imSkip').innerHTML=L('לא נמצאו באנשי הקשר',skip.none)+L('כמה אנשים עם אותו שם',skip.many)+L('רק שם פרטי',skip.short)+L('כבר יש מספר אחר',skip.has)+L('כבר עם אותו מספר',skip.same)||'אין';
   {const n=imRows.filter(r=>!r.en).length;$('#imGo').disabled=!n;$('#imGo').textContent=`עדכון ${n}`}$('#imProg').textContent='';
   $('#im').showModal();
 });
