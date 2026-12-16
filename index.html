@@ -432,7 +432,7 @@ function parseCSV(t){t=t.replace(/^﻿/,'');const R=[];let r=[],f='',q=false;
   if(f||r.length){r.push(f);R.push(r)}return R.filter(x=>x.some(v=>v.trim()))}
 const nname=s=>String(s||'').replace(/[׳'"`’״]/g,'').replace(/[‎‏]/g,'').replace(/\s+/g,' ').trim();
 /* sound skeletons so "Guy Mor" can match "גיא מור" */
-function skHe(w){w=w.replace(/ג['׳]/g,'J').replace(/[זצ]['׳]/g,m=>m[0]=='ז'?'J':'C');
+function skHe(w){w=w.replace(/(.)\1+/g,'$1').replace(/[הא]+$/,m=>m.length>1?m[0]:m);w=w.replace(/ג['׳]/g,'J').replace(/[זצ]['׳]/g,m=>m[0]=='ז'?'J':'C');
   const M={'ב':'B','ג':'G','ד':'D','ה':'K','ח':'K','כ':'K','ך':'K','ק':'K','ט':'T','ת':'T','ל':'L','מ':'M','ם':'M','נ':'N','ן':'N','ס':'S','ש':'S','צ':'C','ץ':'C','פ':'P','ף':'P','ר':'R','ז':'Z','J':'J','C':'C'};
   let o='';[...w].forEach((c,i)=>{if(c=='ו'){if(i==0)o+='B';return}if(c=='י'){if(i==0)o+='Y';return}if(c=='ה'&&i==w.length-1)return;o+=M[c]||''});
   return o.replace(/(.)\1+/g,'$1')}
