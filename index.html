@@ -57,6 +57,11 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .tile.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .tile.over{outline:2px dashed var(--ink);outline-offset:3px}
 .tile.drag{opacity:.4}
+.inbox{border:1px solid var(--ink);border-radius:8px;padding:12px 16px;margin-bottom:12px;font-size:calc(14px*var(--z))}
+.inbox .pvh{margin-bottom:8px}
+.inbox .pvh .empty{margin-inline-end:auto}
+.inbox.over{outline:2px dashed var(--ink);outline-offset:3px}
+.inbox .list{max-height:40vh;overflow-y:auto}
 .pv{margin:14px 20px 24px;border:1px solid var(--ink);border-radius:8px;padding:14px 16px}
 .pv[hidden]{display:none}
 .pvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
@@ -78,7 +83,10 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .zoom button{border:0;background:var(--bg);min-width:42px;min-height:40px;font-size:20px;line-height:1}
 .zoom button+button{border-inline-start:1px solid var(--ink)}
 </style>
-<main class="board" id="board"><div class="tiles" id="tiles"></div></main>
+<main class="board" id="board">
+  <section class="inbox" id="inbox" data-pool="לא ממוין"><div class="pvh"><h2 id="inT">לא ממוין</h2><span class="empty">גוררים שם לריבוע של מאגר</span></div><div class="list" id="inL"></div></section>
+  <div class="tiles" id="tiles"></div>
+</main>
 <section class="pv" id="pv" hidden aria-live="polite">
   <div class="pvh"><h2 id="pvT"></h2><button class="btn" type="button" id="pvAdd">+ איש קשר כאן</button><button class="btn" type="button" id="pvPh">טלפונים</button><button class="x" type="button" id="pvX" aria-label="סגירה">✕</button></div>
   <div class="list" id="pvL"></div>
@@ -179,7 +187,11 @@ function poolOf(p){return pools.includes(p.pool)?p.pool:pools[0]}
 let openPool=null;
 function render(){
   const all=[...people.values()],q=$('#q').value.trim();
-  $('#tiles').innerHTML=pools.map(pl=>{const n=all.filter(p=>poolOf(p)===pl).length;
+  const INB=pools[0];$('#inbox').dataset.pool=INB;
+  const inItems=list().filter(p=>poolOf(p)===INB);
+  $('#inT').innerHTML=esc(INB)+`<small>${inItems.length}</small>`;
+  $('#inL').innerHTML=inItems.length?inItems.map(card).join(''):'<span class="empty">הכול ממוין</span>';
+  $('#tiles').innerHTML=pools.slice(1).map(pl=>{const n=all.filter(p=>poolOf(p)===pl).length;
     return `<button type="button" class="tile${openPool===pl&&!q?' on':''}" draggable="true" data-pool="${esc(pl)}" aria-pressed="${openPool===pl}"><span class="t">${esc(pl)}</span><span class="c">${n}</span></button>`}).join('');
   const pv=$('#pv');
   if(q||openPool){
@@ -216,17 +228,18 @@ function summary(){
 
 /* drag & drop: names onto pool tiles, tiles to reorder */
 let dragId=null,dragPool=null;
-const clearOver=()=>document.querySelectorAll('.tile.over').forEach(x=>x.classList.remove('over'));
+const clearOver=()=>document.querySelectorAll('.tile.over,.inbox.over').forEach(x=>x.classList.remove('over'));
 document.addEventListener('dragstart',e=>{
   const t=e.target.closest?.('.tile');
   if(t){dragPool=t.dataset.pool;t.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','pool');return}
   const c=e.target.closest?.('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
 document.addEventListener('dragend',()=>{document.querySelectorAll('.dragging,.tile.drag').forEach(x=>x.classList.remove('dragging','drag'));clearOver();dragId=null;dragPool=null});
-$('#tiles').addEventListener('dragover',e=>{const t=e.target.closest('.tile');if(!t||(!dragId&&!dragPool))return;e.preventDefault();if(!t.classList.contains('over')){clearOver();t.classList.add('over')}});
-$('#tiles').addEventListener('drop',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();clearOver();
+$('#board').addEventListener('dragover',e=>{const t=e.target.closest('.tile,.inbox');if(t&&t.classList.contains('inbox')&&dragPool)return;if(!t||(!dragId&&!dragPool))return;e.preventDefault();if(!t.classList.contains('over')){clearOver();t.classList.add('over')}});
+$('#board').addEventListener('drop',e=>{const t=e.target.closest('.tile,.inbox');if(!t)return;if(t.classList.contains('inbox')&&dragPool)return;e.preventDefault();clearOver();
   if(dragPool){const to=t.dataset.pool,from=dragPool;dragPool=null;if(to===from)return;const i=pools.indexOf(from);pools.splice(i,1);const j=pools.indexOf(to);pools.splice(i<=j?j+1:j,0,from);savePools();return}
   if(!dragId)return;const p=people.get(dragId);dragId=null;if(p&&poolOf(p)!==t.dataset.pool){save({...p,pool:t.dataset.pool},`${p.name} הועבר/ה ל${t.dataset.pool}`)}});
 $('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;$('#q').value='';openPool=openPool===t.dataset.pool?null:t.dataset.pool;render();if(openPool)$('#pv').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('#inL').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openEd(c.dataset.id)});
 $('#pvL').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openEd(c.dataset.id)});
 $('#pvX').addEventListener('click',()=>{openPool=null;$('#q').value='';render()});
 $('#pvAdd').addEventListener('click',()=>openEd(null));
