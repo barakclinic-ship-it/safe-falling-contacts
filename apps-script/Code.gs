@@ -133,3 +133,6 @@ function lookup_(name){
   if(f.status==='many'){const m=new Map();f.hits.forEach(h=>{if(!m.has(h.ph))m.set(h.ph,h.name)});return {status:'many',fuzzy:f.fuzzy,options:[...m].slice(0,4).map(([ph,name])=>({ph,name}))}}
   return {status:f.status};
 }
+
+/* להרצה פעם אחת מהעורך: מאשר גישה לדרייב לספר הטלפונים */
+function authorizeDrive(){ const f=bookFile_(); f.setContent(f.getBlob().getDataAsString('UTF-8')||'[]'); Logger.log('ספר טלפונים: '+f.getName()); }
