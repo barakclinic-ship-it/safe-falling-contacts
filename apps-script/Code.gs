@@ -8,6 +8,9 @@
  * 3. פריסה > פריסה חדשה > סוג: אפליקציית אינטרנט.
  *    הפעלה בתור: אני.  מי יכול לגשת: כל אחד.
  * 4. מאשרים הרשאות ומעתיקים את כתובת ה-Web app (מסתיימת ב-/exec).
+ *
+ * ספר טלפונים משותף: אנשי הקשר מה-CSV נשמרים בקובץ פרטי בגוגל דרייב של בעל הסקריפט
+ * (לא בגיליון). הדף יכול רק לשאול "מה הטלפון של X" ולא לקבל את כל הרשימה.
  */
 
 const SHEET = 'אנשי קשר';
@@ -53,6 +56,8 @@ function findRow_(s, id) {
 
 function doGet(e) {
   if ((e.parameter.key || '') !== key_()) return out_({ ok: false, error: 'key' });
+  if (e.parameter.lookup) return out_(Object.assign({ ok: true }, lookup_(e.parameter.lookup)));
+  if (e.parameter.bookSize) return out_({ ok: true, total: bookRaw_().length });
   return out_(readAll_());
 }
 
@@ -60,6 +65,8 @@ function doPost(e) {
   let b;
   try { b = JSON.parse(e.postData.contents); } catch (err) { return out_({ ok: false, error: 'json' }); }
   if ((b.key || '') !== key_()) return out_({ ok: false, error: 'key' });
+  if (b.action === 'bookAdd') { const lk = LockService.getScriptLock(); lk.waitLock(20000); try { return out_(Object.assign({ ok: true }, bookAdd_(b.entries))); } finally { lk.releaseLock(); } }
+  if (b.action === 'bookClear') { bookFile_().setContent('[]'); return out_({ ok: true, total: 0 }); }
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
@@ -81,4 +88,48 @@ function doPost(e) {
   } finally {
     lock.releaseLock();
   }
+}
+
+/* ───────── shared phone book (private Drive file, lookup only) ───────── */
+function skHe(w){w=w.replace(/(.)\1+/g,'$1').replace(/[הא]+$/,m=>m.length>1?m[0]:m);w=w.replace(/ג['׳]/g,'J').replace(/[זצ]['׳]/g,m=>m[0]=='ז'?'J':'C');
+  const M={'ב':'B','ג':'G','ד':'D','ה':'K','ח':'K','כ':'K','ך':'K','ק':'K','ט':'T','ת':'T','ל':'L','מ':'M','ם':'M','נ':'N','ן':'N','ס':'S','ש':'S','צ':'C','ץ':'C','פ':'P','ף':'P','ר':'R','ז':'Z','J':'J','C':'C'};
+  let o='';[...w].forEach((c,i)=>{if(c=='ו'){if(i==0)o+='B';return}if(c=='י'){if(i==0)o+='Y';return}if(c=='ה'&&i==w.length-1)return;o+=M[c]||''});
+  return o.replace(/(.)\1+/g,'$1')}
+function skEn(w){w=w.toLowerCase().replace(/[^a-z]/g,'');
+  w=w.replace(/^ye?h/,'yk').replace(/ich$/,'iC').replace(/(tz|ts)/g,'C').replace(/(sh|sch)/g,'S').replace(/(ch|kh|ck)/g,'K').replace(/(ph|f)/g,'P').replace(/th/g,'T').replace(/h$/,'');
+  const M={b:'B',v:'B',w:'B',g:'G',d:'D',h:'K',k:'K',c:'K',q:'K',t:'T',l:'L',m:'M',n:'N',s:'S',p:'P',r:'R',z:'Z',j:'J',x:'KS',C:'C',S:'S',K:'K',P:'P',T:'T'};
+  let o='';[...w].forEach((c,i)=>{if(c=='y'){if(i==0)o+='Y';return}if('aeiou'.includes(c))return;o+=M[c]||''});
+  return o.replace(/(.)\1+/g,'$1')}
+const heW=t=>(String(t||'').replace(/[׳'"`’״]/g,'').match(/[א-ת]+/g)||[]);
+const enW=t=>(String(t||'').match(/[A-Za-z]+/g)||[]);
+const hasSeq=(arr,seq)=>{for(let i=0;i+seq.length<=arr.length;i++){let ok=true;for(let j=0;j<seq.length;j++)if(arr[i+j]!==seq[j]){ok=false;break}if(ok)return true}return false};
+function bookEntry(raw,full,ph){const he=heW(raw);return{name:full,ph,he,sk:he.map(skHe),skEn:enW(raw).map(skEn)}}
+function findIn(B,name){
+  const T=heW(name);if(T.length<2)return{status:'short'};
+  let hits=B.filter(c=>hasSeq(c.he,T)),fuzzy=false;
+  if(!hits.length){const K=T.map(skHe);if(K.every(x=>x)&&K.join('').length>=3){hits=B.filter(c=>hasSeq(c.sk,K)||hasSeq(c.skEn,K));fuzzy=true}}
+  if(!hits.length)return{status:'none'};
+  const phs=[...new Set(hits.map(h=>h.ph))];
+  if(phs.length>1)return{status:'many',hits,fuzzy};
+  return{status:'one',ph:phs[0],cname:hits[0].name,fuzzy,hits};
+}
+function norm_(p){let d=String(p||'').replace(/\D/g,'');if(d.startsWith('972'))d='0'+d.slice(3);if(d&&!d.startsWith('0'))d='0'+d;return d}
+function bookFile_(){
+  const props=PropertiesService.getScriptProperties();let id=props.getProperty('BOOK_FILE');
+  if(id){try{return DriveApp.getFileById(id)}catch(e){}}
+  const f=DriveApp.createFile('sfc-phonebook.json','[]','application/json');props.setProperty('BOOK_FILE',f.getId());return f;
+}
+function bookRaw_(){try{return JSON.parse(bookFile_().getBlob().getDataAsString('UTF-8'))}catch(e){return []}}
+let BOOK_CACHE_=null;
+function book_(){if(!BOOK_CACHE_)BOOK_CACHE_=bookRaw_().map(([n,ph])=>bookEntry(n,n,ph));return BOOK_CACHE_}
+function bookAdd_(entries){
+  const cur=bookRaw_(),seen=new Set(cur.map(x=>x[0]+'|'+x[1]));let added=0;
+  for(const e of entries||[]){if(!Array.isArray(e)||!e[0]||!e[1])continue;const ph=norm_(e[1]);if(ph.length<9||ph.length>10)continue;const k=e[0]+'|'+ph;if(!seen.has(k)){seen.add(k);cur.push([String(e[0]).slice(0,120),ph]);added++}}
+  bookFile_().setContent(JSON.stringify(cur));return {added,total:cur.length};
+}
+function lookup_(name){
+  const f=findIn(book_(),name);
+  if(f.status==='one')return {status:'one',ph:f.ph,cname:f.cname,fuzzy:f.fuzzy};
+  if(f.status==='many'){const m=new Map();f.hits.forEach(h=>{if(!m.has(h.ph))m.set(h.ph,h.name)});return {status:'many',fuzzy:f.fuzzy,options:[...m].slice(0,4).map(([ph,name])=>({ph,name}))}}
+  return {status:f.status};
 }

@@ -129,7 +129,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <dialog id="im" aria-labelledby="imT" style="width:min(640px,94vw)">
   <div class="dh"><h2 id="imT">טלפונים מאנשי הקשר</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
   <div style="padding:14px 20px">
-    <div id="imSum" style="font-size:14px;margin-bottom:10px"></div>
+    <div id="imSum" style="font-size:14px;margin-bottom:6px"></div><div id="imShare" style="font-size:13px;margin-bottom:10px"></div>
     <div style="max-height:50vh;overflow-y:auto;border:1px solid var(--line);border-radius:4px"><table class="imt" id="imTb"></table></div>
     <details style="margin-top:10px;font-size:13px;color:var(--mute)"><summary>לא עודכנו (לחיצה לפירוט)</summary><div id="imSkip" style="margin-top:6px;line-height:1.7"></div></details>
   </div>
@@ -339,6 +339,8 @@ async function load(){
   try{const r=await fetch(CFG.u+'?key='+encodeURIComponent(CFG.k)+'&t='+Date.now());const d=await r.json();if(!pending&&apply(d)&&!/שומר/.test($('#status').textContent))status('')}
   catch(e){status('לא ניתן לטעון מהגיליון כרגע.')}
 }
+async function apiRaw(body){if(!CFG.u||!CFG.k)return null;try{const r=await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:CFG.k,by:CFG.by})});return await r.json()}catch(e){return null}}
+async function lookupServer(name){if(!CFG.u||!CFG.k)return null;try{const r=await fetch(CFG.u+'?key='+encodeURIComponent(CFG.k)+'&lookup='+encodeURIComponent(name));const d=await r.json();return d&&d.ok&&d.status?d:null}catch(e){return null}}
 async function save(p,msg){
   const isNew=!people.has(p.id);
   const doc={id:p.id,name:p.name||'',phone:p.phone||'',email:p.email||'',city:p.city||'',age:p.age?+p.age:null,prof:p.prof||'',note:p.note||'',pool:p.pool||pools[0],invited:!!p.invited,attended:!!p.attended,isGroup:!!p.isGroup,order:p.order??1e9};
@@ -518,8 +520,12 @@ $('#csvIn').addEventListener('change',async e=>{
   $('#imSkip').innerHTML=L('לא נמצאו באנשי הקשר',skip.none)+L('כמה אנשים עם אותו שם',skip.many)+L('רק שם פרטי',skip.short)+L('כבר יש מספר אחר',skip.has)+L('כבר עם אותו מספר',skip.same)||'אין';
   {const n=imRows.filter(r=>!r.fuzzy).length;$('#imGo').disabled=!n;$('#imGo').textContent=`עדכון ${n}`}$('#imProg').textContent='';
   $('#im').showModal();
+  // share with the other partner: send name+phone pairs to the private phone book behind the sheet's script
+  $('#imShare').textContent='שומר בספר הטלפונים המשותף…';
+  const d=await apiRaw({action:'bookAdd',entries:C.map(c=>[c.name,c.ph])});
+  $('#imShare').innerHTML=d&&d.ok&&d.total!=null?`✓ נשמר גם בספר הטלפונים המשותף (${d.total} אנשי קשר) – גם כשעמית או טופז מוסיפים מישהו, הטלפון יושלם.`:'<span style="color:#b3261e">לא נשמר בספר המשותף – צריך לעדכן את הסקריפט בגיליון (Code.gs החדש).</span>';
 });
-$('#imForget').addEventListener('click',()=>{BOOK=[];try{localStorage.removeItem('sfc-book')}catch(e){}toast('אנשי הקשר השמורים נמחקו מהדפדפן');$('#im').close()});
+$('#imForget').addEventListener('click',async()=>{const b=$('#imForget');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='ללחוץ שוב: למחוק מהדפדפן ומהספר המשותף';return}b.dataset.sure='';b.textContent='שכחת אנשי הקשר השמורים';BOOK=[];try{localStorage.removeItem('sfc-book')}catch(e){}await apiRaw({action:'bookClear'});toast('אנשי הקשר השמורים נמחקו');$('#im').close()});
 $('#imTb').addEventListener('change',()=>{const n=$('#imTb').querySelectorAll('input:checked').length;$('#imGo').textContent=`עדכון ${n}`;$('#imGo').disabled=!n});
 $('#imGo').addEventListener('click',async()=>{
   const sel=[...$('#imTb').querySelectorAll('input:checked')].map(x=>imRows[+x.dataset.i]);
@@ -593,14 +599,23 @@ $('#w_mark').addEventListener('click',async()=>{
 
 /* editor: look the name up in the saved address book */
 let hintT,autoFilled=false;
-function phoneHint(){
+let hintSeq=0;
+async function phoneHint(){
   const h=$('#f_hint');h.innerHTML='';
-  if(!BOOK.length)return;
   const ph=$('#f_phone');if(ph.value.trim()&&!autoFilled)return;
-  const f=findIn(BOOK,$('#f_name').value);
+  const name=$('#f_name').value,seq=++hintSeq;
+  let f=BOOK.length?findIn(BOOK,name):{status:'none'};
+  if(f.status==='many')f.hits=[...new Map(f.hits.map(x=>[x.ph,x])).values()];
+  if((f.status==='none')&&heW(name).length>=2){
+    h.textContent='מחפש בספר הטלפונים…';
+    const d=await lookupServer(name);if(seq!==hintSeq)return;h.textContent='';
+    if(d&&d.status==='one')f={status:'one',ph:d.ph,cname:d.cname,fuzzy:d.fuzzy,hits:[{name:d.cname,ph:d.ph}]};
+    else if(d&&d.status==='many')f={status:'many',fuzzy:d.fuzzy,hits:d.options};
+  }
+  if(seq!==hintSeq)return;
   if(f.status==='one'&&!f.fuzzy){ph.value=fmt(f.ph,'il');autoFilled=true;h.innerHTML=`✓ הטלפון הושלם מאנשי הקשר: <b>${esc(f.cname)}</b>`;return}
   if(autoFilled){ph.value='';autoFilled=false}
-  const opts=f.status==='one'?[f.hits[0]]:f.status==='many'?[...new Map(f.hits.map(x=>[x.ph,x])).values()].slice(0,4):[];
+  const opts=f.status==='one'?[f.hits[0]]:f.status==='many'?f.hits.slice(0,4):[];
   if(!opts.length)return;
   h.innerHTML=(f.status==='many'?'כמה אפשרויות באנשי הקשר: ':'אולי זה: ')+opts.map((o,i)=>`<button type="button" class="btn" data-ph="${esc(o.ph)}" style="min-height:30px;padding:2px 10px;margin:2px">${esc(o.name)} · <span dir="ltr">${esc(fmt(o.ph,'il'))}</span></button>`).join('');
 }
