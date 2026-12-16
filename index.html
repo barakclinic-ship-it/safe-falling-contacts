@@ -33,7 +33,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 #status{font-size:13px;color:var(--mute);padding:6px 24px 0}
 </style>
 <header>
-  <div><h1>אנשי קשר</h1><div class="sub">קהילת נפילה בטוחה · גוררים שם למאגר · גוררים כותרת מאגר כדי לסדר · לחיצה על שם לעריכה</div></div>
+  <div><h1>אנשי קשר</h1><div class="sub">קהילת נפילה בטוחה · לחיצה על מאגר פותחת את האנשים בו · גוררים שם לריבוע של מאגר אחר</div></div>
   <div class="tools">
     <input id="q" type="search" placeholder="חיפוש שם, עיר, תחום" aria-label="חיפוש">
     <button class="btn k" id="add" type="button">+ איש קשר</button>
@@ -48,14 +48,25 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <div id="status" role="status"></div>
 
 <style>
-.board{--z:1;position:relative;margin:14px 20px 20px;font-size:calc(14px*var(--z));overflow-x:hidden;min-height:120px}
-.col{position:absolute;top:0;right:0;display:flex;flex-direction:column;width:250px;background:var(--soft);border:1px solid var(--line);border-radius:8px}
-.col.over{outline:2px dashed var(--ink);outline-offset:-2px}
-.col.drag{opacity:.4}
-.col h2{font-size:1.25em;padding:.55em .7em .2em;display:flex;justify-content:space-between;gap:8px;align-items:baseline;cursor:grab;user-select:none}
-.col h2 small{font-family:Heebo,sans-serif;font-size:.7em;color:var(--mute)}
-.col .cp{font-size:.8em;color:var(--mute);padding:0 .9em .4em;border:0;background:none;text-align:right;text-decoration:underline;text-underline-offset:3px;align-self:flex-start}
-.list{padding:.2em .6em .7em;display:flex;flex-wrap:wrap;gap:5px;min-height:2.4em}
+.board{--z:1;margin:16px 20px 8px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(calc(170px*var(--z)),1fr));gap:10px}
+.tile{position:relative;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:calc(14px*var(--z)) calc(16px*var(--z));text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:4px;min-height:calc(96px*var(--z))}
+.tile:hover{border-color:var(--ink)}
+.tile .t{font-family:"Secular One",Heebo,sans-serif;font-size:calc(17px*var(--z));line-height:1.15}
+.tile .c{font-family:"Secular One",Heebo,sans-serif;font-size:calc(34px*var(--z));line-height:1;margin-top:auto}
+.tile.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tile.over{outline:2px dashed var(--ink);outline-offset:3px}
+.tile.drag{opacity:.4}
+.pv{margin:14px 20px 24px;border:1px solid var(--ink);border-radius:8px;padding:14px 16px}
+.pv[hidden]{display:none}
+.pvh{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.pvh h2{font-size:24px;margin-inline-end:auto}
+.pvh h2 small{font-family:Heebo,sans-serif;font-size:14px;color:var(--mute);margin-inline-start:8px}
+.list{display:flex;flex-wrap:wrap;gap:6px}
+.empty{color:var(--mute);font-size:14px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:6px;font-weight:500;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:50;max-width:90vw}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.toast.err{background:#b3261e}
 .card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:.25em .6em;cursor:grab;text-align:right;font-size:1em;line-height:1.35;display:inline-flex;align-items:center;gap:.4em;max-width:100%}
 .card:hover{border-color:var(--ink)}
 .card.dragging{opacity:.4}
@@ -67,7 +78,12 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .zoom button{border:0;background:var(--bg);min-width:42px;min-height:40px;font-size:20px;line-height:1}
 .zoom button+button{border-inline-start:1px solid var(--ink)}
 </style>
-<main class="board" id="board"></main>
+<main class="board" id="board"><div class="tiles" id="tiles"></div></main>
+<section class="pv" id="pv" hidden aria-live="polite">
+  <div class="pvh"><h2 id="pvT"></h2><button class="btn" type="button" id="pvAdd">+ איש קשר כאן</button><button class="btn" type="button" id="pvPh">טלפונים</button><button class="x" type="button" id="pvX" aria-label="סגירה">✕</button></div>
+  <div class="list" id="pvL"></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
 
 <style>
 .sum{border-top:2px solid var(--ink);padding:16px 24px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
@@ -160,11 +176,20 @@ function fmt(p,f){const d=norm(p);if(!d)return'';if(f==='raw')return d;if(f==='i
 function list(){const q=$('#q').value.trim().toLowerCase();return[...people.values()].filter(p=>!q||[p.name,p.city,p.prof,p.note,p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.order??999)-(b.order??999)||String(a.name).localeCompare(b.name,'he'))}
 function poolOf(p){return pools.includes(p.pool)?p.pool:pools[0]}
 
+let openPool=null;
 function render(){
-  const ps=list();
-  $('#board').innerHTML=pools.map(pl=>{const items=ps.filter(p=>poolOf(p)===pl);
-    return `<section class="col" data-pool="${esc(pl)}"><h2 draggable="true" data-ph="${esc(pl)}" title="גרירה לסידור המאגרים">${esc(pl)}<small>${items.length}</small></h2><button class="cp" type="button" data-cp="${esc(pl)}">טלפונים של המאגר</button><div class="list">${items.map(card).join('')}</div></section>`}).join('');
-  layout();summary();
+  const all=[...people.values()],q=$('#q').value.trim();
+  $('#tiles').innerHTML=pools.map(pl=>{const n=all.filter(p=>poolOf(p)===pl).length;
+    return `<button type="button" class="tile${openPool===pl&&!q?' on':''}" draggable="true" data-pool="${esc(pl)}" aria-pressed="${openPool===pl}"><span class="t">${esc(pl)}</span><span class="c">${n}</span></button>`}).join('');
+  const pv=$('#pv');
+  if(q||openPool){
+    const items=q?list():list().filter(p=>poolOf(p)===openPool);
+    $('#pvT').innerHTML=(q?'תוצאות חיפוש':esc(openPool))+`<small>${items.length}</small>`;
+    $('#pvAdd').hidden=!!q;$('#pvPh').hidden=!!q;
+    $('#pvL').innerHTML=items.length?items.map(card).join(''):'<span class="empty">'+(q?'לא נמצא':'אין עדיין אנשים במאגר הזה')+'</span>';
+    pv.hidden=false;
+  }else pv.hidden=true;
+  summary();
   const opts=pools.map(p=>`<option>${esc(p)}</option>`).join('');
   $('#f_pool').innerHTML=opts;$('#p_pool').innerHTML='<option value="">כל המאגרים</option>'+opts;
   $('#cities').innerHTML=[...new Set([...people.values()].map(p=>p.city).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
@@ -189,43 +214,29 @@ function summary(){
    rows('ערים',city,n);
 }
 
-/* drag & drop: cards between pools, pool headers to reorder */
+/* drag & drop: names onto pool tiles, tiles to reorder */
 let dragId=null,dragPool=null;
-const clearOver=()=>document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'));
-$('#board').addEventListener('dragstart',e=>{
-  const h=e.target.closest('h2[data-ph]');
-  if(h){dragPool=h.dataset.ph;h.parentElement.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','pool');return}
-  const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
-$('#board').addEventListener('dragend',()=>{document.querySelectorAll('.dragging,.col.drag').forEach(x=>x.classList.remove('dragging','drag'));clearOver();dragId=null;dragPool=null});
-$('#board').addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||(!dragId&&!dragPool))return;e.preventDefault();if(!col.classList.contains('over')){clearOver();col.classList.add('over')}});
-$('#board').addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col)return;e.preventDefault();clearOver();
-  if(dragPool){const to=col.dataset.pool,from=dragPool;dragPool=null;if(to===from)return;const i=pools.indexOf(from);pools.splice(i,1);pools.splice(pools.indexOf(to)+(i<=pools.indexOf(to)?1:0),0,from);savePools();return}
-  if(!dragId)return;const p=people.get(dragId);dragId=null;if(p&&poolOf(p)!==col.dataset.pool)save({...p,pool:col.dataset.pool})});
-/* layout: Keep-style masonry, auto-shrink to fit the screen, vertical scroll only */
+const clearOver=()=>document.querySelectorAll('.tile.over').forEach(x=>x.classList.remove('over'));
+document.addEventListener('dragstart',e=>{
+  const t=e.target.closest?.('.tile');
+  if(t){dragPool=t.dataset.pool;t.classList.add('drag');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','pool');return}
+  const c=e.target.closest?.('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+document.addEventListener('dragend',()=>{document.querySelectorAll('.dragging,.tile.drag').forEach(x=>x.classList.remove('dragging','drag'));clearOver();dragId=null;dragPool=null});
+$('#tiles').addEventListener('dragover',e=>{const t=e.target.closest('.tile');if(!t||(!dragId&&!dragPool))return;e.preventDefault();if(!t.classList.contains('over')){clearOver();t.classList.add('over')}});
+$('#tiles').addEventListener('drop',e=>{const t=e.target.closest('.tile');if(!t)return;e.preventDefault();clearOver();
+  if(dragPool){const to=t.dataset.pool,from=dragPool;dragPool=null;if(to===from)return;const i=pools.indexOf(from);pools.splice(i,1);const j=pools.indexOf(to);pools.splice(i<=j?j+1:j,0,from);savePools();return}
+  if(!dragId)return;const p=people.get(dragId);dragId=null;if(p&&poolOf(p)!==t.dataset.pool){save({...p,pool:t.dataset.pool},`${p.name} הועבר/ה ל${t.dataset.pool}`)}});
+$('#tiles').addEventListener('click',e=>{const t=e.target.closest('.tile');if(!t)return;$('#q').value='';openPool=openPool===t.dataset.pool?null:t.dataset.pool;render();if(openPool)$('#pv').scrollIntoView({block:'nearest',behavior:'smooth'})});
+$('#pvL').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openEd(c.dataset.id)});
+$('#pvX').addEventListener('click',()=>{openPool=null;$('#q').value='';render()});
+$('#pvAdd').addEventListener('click',()=>openEd(null));
+$('#pvPh').addEventListener('click',()=>openPhones(openPool||''));
+/* toast */
+let tt;function toast(msg,err){const t=$('#toast');t.textContent=msg;t.classList.toggle('err',!!err);t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2600)}
+/* zoom */
 let Z=1;try{Z=+localStorage.getItem('sfc-zoom')||1}catch(e){}
-const GAP=12,MINZ=.65;
-function place(z,avail){
-  const b=$('#board'),W=b.clientWidth;b.style.setProperty('--z',z);
-  const cols=[...b.querySelectorAll('.col')];if(!cols.length){b.style.height='';return 0}
-  const n=Math.max(1,Math.floor((W+GAP)/(250*z+GAP))),cw=(W-GAP*(n-1))/n,H=new Array(n).fill(0);
-  for(const c of cols){
-    let sp=1;c.style.width=cw+'px';
-    while(sp<n&&c.offsetHeight>avail*.85){sp++;c.style.width=(sp*cw+(sp-1)*GAP)+'px'}
-    const h=c.offsetHeight;let best=0,bt=Infinity;
-    for(let i=0;i+sp<=n;i++){const t=Math.max(...H.slice(i,i+sp));if(t<bt-1){bt=t;best=i}}
-    c.style.top=bt+'px';c.style.right=(best*(cw+GAP))+'px';
-    for(let i=best;i<best+sp;i++)H[i]=bt+h+GAP;
-  }
-  const tot=Math.max(...H)-GAP;b.style.height=tot+'px';return tot<=avail?0:tot;
-}
-function layout(){
-  const b=$('#board');const top=b.getBoundingClientRect().top+window.scrollY;const avail=Math.max(260,innerHeight-top-24);
-  let z=Z;while(true){const over=place(z,avail);if(!over||z<=MINZ)break;z=Math.max(MINZ,Math.round((z-.05)*100)/100)}
-}
-function setZ(z){Z=Math.min(1.8,Math.max(MINZ,Math.round(z*10)/10));try{localStorage.setItem('sfc-zoom',Z)}catch(e){}layout()}
-$('#zin').addEventListener('click',()=>setZ(Z+.1));$('#zout').addEventListener('click',()=>setZ(Z-.1));
-let rq;new ResizeObserver(()=>{cancelAnimationFrame(rq);rq=requestAnimationFrame(layout)}).observe(document.body);
-document.fonts&&document.fonts.ready.then(layout);
+function setZ(z){Z=Math.min(1.8,Math.max(.7,Math.round(z*10)/10));$('#board').style.setProperty('--z',Z);try{localStorage.setItem('sfc-zoom',Z)}catch(e){}}
+setZ(Z);$('#zin').addEventListener('click',()=>setZ(Z+.1));$('#zout').addEventListener('click',()=>setZ(Z-.1));
 
 /* storage: Google Sheet via Apps Script */
 const SCRIPT_URL='https://script.google.com/macros/s/AKfycbzusXwX-s4gJRUCto084FX8CunAM7m3xoyU948n661h5uise1bZHRReFo_r17hCcIdtfQ/exec';
@@ -253,17 +264,19 @@ async function load(){
   try{const r=await fetch(CFG.u+'?key='+encodeURIComponent(CFG.k)+'&t='+Date.now());const d=await r.json();if(!pending&&apply(d)&&!/שומר/.test($('#status').textContent))status('')}
   catch(e){status('לא ניתן לטעון מהגיליון כרגע.')}
 }
-async function save(p){
+async function save(p,msg){
+  const isNew=!people.has(p.id);
   const doc={id:p.id,name:p.name||'',phone:p.phone||'',email:p.email||'',city:p.city||'',age:p.age?+p.age:null,prof:p.prof||'',note:p.note||'',pool:p.pool||pools[0],invited:!!p.invited,attended:!!p.attended,isGroup:!!p.isGroup,order:p.order??1e9};
-  people.set(p.id,doc);render();await api({action:'upsert',person:doc});
+  people.set(p.id,doc);render();const d=await api({action:'upsert',person:doc});
+  if(d&&d.ok)toast(msg||(isNew?`${doc.name} נכנס/ה בהצלחה ל${poolOf(doc)}`:`${doc.name} עודכן/ה`));else toast('השמירה לא הצליחה. נסו שוב.',true);
 }
-async function remove(id){people.delete(id);render();await api({action:'delete',id})}
+async function remove(id){const n=people.get(id)?.name||'';people.delete(id);render();const d=await api({action:'delete',id});if(d&&d.ok)toast(`${n} נמחק/ה`);else toast('המחיקה לא הצליחה.',true)}
 async function savePools(){render();await api({action:'setPools',pools})}
 
 /* editor */
 const F=['name','phone','email','city','age','prof','note','pool'];
 function openEd(id){
-  editId=id;const p=id?people.get(id):{pool:pools[0]};
+  editId=id;const p=id?people.get(id):{pool:openPool||pools[0]};
   $('#edT').textContent=id?'עריכת איש קשר':'איש קשר חדש';
   F.forEach(k=>$('#f_'+k).value=p[k]??'');$('#f_inv').checked=!!p.invited;$('#f_att').checked=!!p.attended;$('#f_grp').checked=!!p.isGroup;
   $('#del').style.visibility=id?'visible':'hidden';$('#edErr').textContent='';
