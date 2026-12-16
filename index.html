@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>אנשי קשר: קהילת נפילה בטוחה</title>
+<meta name="description" content="ספר אנשי קשר משותף ועריך בעברית, בנוי כלוח עמודות שבו גוררים כרטיסי אנשים בין מאגרים כמו מדריכים פוטנציאליים, מטפלים וקשרים למוסדות. מפיק רשימות טלפונים מופרדות בפסיק לתפוצה, ייצוא לאקסל עם סינונים, ושורת סיכום עם מספרים לפי מאגר, גילאים וערים. עיצוב שחור על לבן עם כותרות בפונט כבד.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Secular+One&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#111;--mute:#6f6f6f;--line:#e3e3e3;--soft:#f6f6f4;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Heebo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Secular One",Heebo,sans-serif;font-weight:400;margin:0;line-height:1.1}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{padding:22px 24px 14px;border-bottom:2px solid var(--ink);display:flex;gap:16px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}
+header h1{font-size:clamp(28px,4vw,42px)}
+header .sub{color:var(--mute);font-size:14px;margin-top:4px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1px solid var(--ink);background:var(--bg);padding:9px 14px;border-radius:4px;min-height:42px;font-weight:500}
+.btn.k{background:var(--ink);color:var(--bg)}
+.btn:disabled{opacity:.4;cursor:default}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+#q{border:1px solid var(--line);background:var(--bg);padding:9px 12px;border-radius:4px;min-height:42px;width:220px;font-size:16px}
+#status{font-size:13px;color:var(--mute);padding:6px 24px 0}
+</style>
+<header>
+  <div><h1>אנשי קשר</h1><div class="sub">קהילת נפילה בטוחה · גוררים כרטיס למאגר המתאים · לחיצה על כרטיס לעריכה</div></div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="חיפוש שם, עיר, תחום" aria-label="חיפוש">
+    <button class="btn k" id="add" type="button">+ איש קשר</button>
+    <button class="btn" id="phones" type="button">רשימת טלפונים</button>
+    <button class="btn" id="xlsx" type="button">ייצוא לאקסל</button>
+    <button class="btn" id="addPool" type="button">+ מאגר</button>
+    <a class="btn" id="sheetLink" href="https://docs.google.com/spreadsheets/d/1q3c1JCKhQ3TJq7c_Uj_Xl84opnclabZhgt4DYWwCIf0/edit" target="_blank" rel="noopener">הגיליון</a>
+    <button class="btn" id="setup" type="button" aria-label="חיבור לגיליון">חיבור</button>
+  </div>
+</header>
+<div id="status" role="status"></div>
+
+<style>
+.board{display:flex;gap:14px;padding:16px 24px 24px;overflow-x:auto;align-items:flex-start;min-height:60vh}
+.col{flex:1 0 190px;background:var(--soft);border-radius:6px;display:flex;flex-direction:column;max-height:75vh}
+.col.over{outline:2px dashed var(--ink);outline-offset:-2px}
+.col h2{font-size:19px;padding:12px 14px 4px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.col h2 small{font-family:Heebo,sans-serif;font-size:13px;color:var(--mute)}
+.col .cp{font-size:12px;color:var(--mute);padding:0 14px 8px;border:0;background:none;text-align:right;text-decoration:underline;text-underline-offset:3px}
+.list{overflow-y:auto;padding:4px 10px 12px;display:flex;flex-direction:column;gap:6px;min-height:60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:9px 11px;cursor:grab;text-align:right;width:100%}
+.card:hover{border-color:var(--ink)}
+.card.dragging{opacity:.4}
+.card .n{font-weight:700;font-size:15px}
+.card .m{font-size:12.5px;color:var(--mute);display:flex;flex-wrap:wrap;gap:0 8px}
+.card .m .ph{direction:ltr}
+.card .flags{font-size:11.5px;margin-top:3px;color:var(--mute)}
+.card .flags b{color:var(--ink);font-weight:500}
+.card.grp{border-style:dashed}
+</style>
+<main class="board" id="board"></main>
+
+<style>
+.sum{border-top:2px solid var(--ink);padding:16px 24px 28px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:22px}
+.sum h3{font-size:17px;margin-bottom:8px}
+.big{font-family:"Secular One",sans-serif;font-size:40px;line-height:1}
+.row{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:2px 0;border-bottom:1px solid var(--line)}
+.row span:last-child{font-variant-numeric:tabular-nums}
+.bar{height:6px;background:var(--line);margin:1px 0 5px}.bar i{display:block;height:100%;background:var(--ink)}
+</style>
+<footer class="sum" id="sum" aria-label="סיכום"></footer>
+
+<style>
+dialog{border:1px solid var(--ink);border-radius:6px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.35)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:24px}
+.db{padding:16px 20px;display:grid;grid-template-columns:1fr 1fr;gap:10px 14px}
+.db label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute)}
+.db label.w{grid-column:1/-1}
+.db input,.db select,.db textarea{border:1px solid var(--line);background:var(--bg);border-radius:4px;padding:9px 10px;font-size:16px;color:var(--ink);min-height:42px}
+.db textarea{min-height:70px;resize:vertical}
+.chk{flex-direction:row!important;align-items:center;gap:8px!important;color:var(--ink)!important;font-size:15px!important}
+.chk input{width:20px;height:20px;min-height:0}
+.df{display:flex;justify-content:space-between;gap:8px;padding:14px 20px;border-top:1px solid var(--line)}
+.err{color:#b3261e;font-size:13px;grid-column:1/-1;min-height:1em}
+.out{width:100%;min-height:140px;direction:ltr;text-align:left;font-family:ui-monospace,monospace;font-size:14px}
+.x{border:0;background:none;font-size:22px;min-width:44px;min-height:44px}
+</style>
+<dialog id="ed" aria-labelledby="edT">
+  <form method="dialog" id="edF" novalidate>
+    <div class="dh"><h2 id="edT">איש קשר</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
+    <div class="db">
+      <label class="w">שם *<input id="f_name" autocomplete="off"></label>
+      <label>טלפון<input id="f_phone" type="tel" dir="ltr" autocomplete="off"></label>
+      <label>אימייל<input id="f_email" type="email" dir="ltr" autocomplete="off"></label>
+      <label>עיר<input id="f_city" autocomplete="off" list="cities"></label>
+      <label>גיל<input id="f_age" type="number" min="0" max="120" inputmode="numeric"></label>
+      <label>תחום / מקצוע<input id="f_prof" autocomplete="off"></label>
+      <label>מאגר<select id="f_pool"></select></label>
+      <label class="w">הערות<textarea id="f_note"></textarea></label>
+      <label class="chk"><input type="checkbox" id="f_inv"> הוזמן/ה לזום</label>
+      <label class="chk"><input type="checkbox" id="f_att"> הגיע/ה</label>
+      <label class="chk w"><input type="checkbox" id="f_grp"> זו קבוצה או מוסד, לא אדם</label>
+      <div class="err" id="edErr"></div>
+    </div>
+    <div class="df"><button class="btn" type="button" id="del">מחיקה</button><div style="display:flex;gap:8px"><button class="btn" type="button" data-close>ביטול</button><button class="btn k" type="submit" id="save">שמירה</button></div></div>
+  </form>
+</dialog>
+<datalist id="cities"></datalist>
+
+<dialog id="cn" aria-labelledby="cnT">
+  <form method="dialog" id="cnF" novalidate>
+    <div class="dh"><h2 id="cnT">חיבור לגיליון</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
+    <div class="db">
+      <label class="w">כתובת ה־Web app (מסתיימת ב־/exec)<input id="c_url" dir="ltr" autocomplete="off" placeholder="https://script.google.com/macros/s/.../exec"></label>
+      <label>סיסמה משותפת<input id="c_key" type="password" dir="ltr" autocomplete="off"></label>
+      <label>מי אני<input id="c_by" autocomplete="off" placeholder="ברק / עמית"></label>
+      <div class="err" id="cnErr"></div>
+      <div class="w" style="font-size:13px;color:var(--mute)">נשמר רק בדפדפן הזה. אפשר גם לשלוח קישור עם הפרטים: <span dir="ltr">#u=…&amp;k=…</span></div>
+    </div>
+    <div class="df"><span></span><button class="btn k" type="submit">חיבור</button></div>
+  </form>
+</dialog>
+
+<dialog id="ph" aria-labelledby="phT">
+  <div class="dh"><h2 id="phT">רשימת טלפונים</h2><button class="x" type="button" data-close aria-label="סגירה">✕</button></div>
+  <div class="db">
+    <label>מאגר<select id="p_pool"></select></label>
+    <label>פורמט<select id="p_fmt"><option value="il">050-1234567</option><option value="raw">0501234567</option><option value="intl">972501234567 (וואטסאפ)</option></select></label>
+    <label class="chk w"><input type="checkbox" id="p_inv"> רק מי שעוד לא הוזמן/ה</label>
+    <label class="w">מופרדים בפסיק<textarea id="p_out" class="out" readonly></textarea></label>
+    <div class="err" id="p_info" style="color:var(--mute)"></div>
+  </div>
+  <div class="df"><span></span><button class="btn k" type="button" id="p_copy">העתקה</button></div>
+</dialog>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+{
+const DEF_POOLS=['לא ממוין','מדריכים פוטנציאליים','מטפלים','קשרים למוסדות','תורמים ומקומות','מגבירים ותקשורת','קבוצות'];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let people=new Map(),pools=DEF_POOLS.slice(),editId=null,canWrite=true,loaded=false;
+const status=t=>{$('#status').textContent=t||''};
+
+const digits=p=>String(p||'').replace(/\D/g,'');
+function norm(p){let d=digits(p);if(d.startsWith('972'))d='0'+d.slice(3);if(d&&!d.startsWith('0'))d='0'+d;return d}
+function fmt(p,f){const d=norm(p);if(!d)return'';if(f==='raw')return d;if(f==='intl')return'972'+d.slice(1);return d.length===10?d.slice(0,3)+'-'+d.slice(3):d.length===9?d.slice(0,2)+'-'+d.slice(2):d}
+
+function list(){const q=$('#q').value.trim().toLowerCase();return[...people.values()].filter(p=>!q||[p.name,p.city,p.prof,p.note,p.phone].join(' ').toLowerCase().includes(q)).sort((a,b)=>(a.order??999)-(b.order??999)||String(a.name).localeCompare(b.name,'he'))}
+function poolOf(p){return pools.includes(p.pool)?p.pool:pools[0]}
+
+function render(){
+  const ps=list();
+  $('#board').innerHTML=pools.map(pl=>{const items=ps.filter(p=>poolOf(p)===pl);
+    return `<section class="col" data-pool="${esc(pl)}"><h2>${esc(pl)}<small>${items.length}</small></h2><button class="cp" type="button" data-cp="${esc(pl)}">טלפונים של המאגר</button><div class="list">${items.map(card).join('')}</div></section>`}).join('');
+  summary();
+  const opts=pools.map(p=>`<option>${esc(p)}</option>`).join('');
+  $('#f_pool').innerHTML=opts;$('#p_pool').innerHTML='<option value="">כל המאגרים</option>'+opts;
+  $('#cities').innerHTML=[...new Set([...people.values()].map(p=>p.city).filter(Boolean))].map(c=>`<option value="${esc(c)}">`).join('');
+}
+function card(p){
+  const fl=[p.invited?'<b>הוזמן</b>':'',p.attended?'<b>הגיע</b>':''].filter(Boolean).join(' · ');
+  return `<button type="button" class="card${p.isGroup?' grp':''}" draggable="${canWrite}" data-id="${esc(p.id)}"><div class="n">${esc(p.name)}</div><div class="m">${p.prof?`<span>${esc(p.prof)}</span>`:''}${p.city?`<span>${esc(p.city)}</span>`:''}${p.age?`<span>גיל ${esc(p.age)}</span>`:''}${p.phone?`<span class="ph">${esc(fmt(p.phone,'il'))}</span>`:''}</div>${fl?`<div class="flags">${fl}</div>`:''}</button>`;
+}
+function rows(title,obj,total){const e=Object.entries(obj).sort((a,b)=>b[1]-a[1]);return `<div><h3>${title}</h3>${e.length?e.map(([k,v])=>`<div class="row"><span>${esc(k)}</span><span>${v}</span></div><div class="bar"><i style="width:${total?v/total*100:0}%"></i></div>`).join(''):'<div class="row"><span>אין נתונים עדיין</span></div>'}</div>`}
+function summary(){
+  const all=[...people.values()],ppl=all.filter(p=>!p.isGroup),n=ppl.length;
+  const byPool={};pools.forEach(pl=>byPool[pl]=0);all.forEach(p=>byPool[poolOf(p)]++);
+  const ages=ppl.map(p=>+p.age).filter(a=>a>0);
+  const band={'עד 30':0,'30-44':0,'45-59':0,'60+':0,'לא ידוע':0};
+  ppl.forEach(p=>{const a=+p.age;if(!a)band['לא ידוע']++;else if(a<30)band['עד 30']++;else if(a<45)band['30-44']++;else if(a<60)band['45-59']++;else band['60+']++});
+  const city={};ppl.forEach(p=>{const c=(p.city||'').trim()||'לא ידוע';city[c]=(city[c]||0)+1});
+  const phones=ppl.filter(p=>norm(p.phone)).length;
+  const avg=ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):null;
+  $('#sum').innerHTML=`<div><h3>סה״כ</h3><div class="big">${n}</div><div class="row"><span>אנשים</span><span>${n}</span></div><div class="row"><span>קבוצות ומוסדות</span><span>${all.length-n}</span></div><div class="row"><span>עם טלפון</span><span>${phones}</span></div><div class="row"><span>הוזמנו</span><span>${ppl.filter(p=>p.invited).length}</span></div><div class="row"><span>הגיעו</span><span>${ppl.filter(p=>p.attended).length}</span></div></div>`+
+   rows('לפי מאגר',byPool,all.length)+
+   `<div><h3>גילאים</h3>${avg?`<div class="row"><span>ממוצע</span><span>${avg}</span></div><div class="row"><span>טווח</span><span dir="ltr">${Math.min(...ages)}-${Math.max(...ages)}</span></div>`:''}${Object.entries(band).map(([k,v])=>`<div class="row"><span>${k}</span><span>${v}</span></div><div class="bar"><i style="width:${n?v/n*100:0}%"></i></div>`).join('')}</div>`+
+   rows('ערים',city,n);
+}
+
+/* drag & drop */
+let dragId=null;
+$('#board').addEventListener('dragstart',e=>{const c=e.target.closest('.card');if(!c)return;dragId=c.dataset.id;c.classList.add('dragging');e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain',dragId)});
+$('#board').addEventListener('dragend',e=>{const c=e.target.closest('.card');if(c)c.classList.remove('dragging');document.querySelectorAll('.col.over').forEach(x=>x.classList.remove('over'))});
+$('#board').addEventListener('dragover',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();document.querySelectorAll('.col.over').forEach(x=>x!==col&&x.classList.remove('over'));col.classList.add('over')});
+$('#board').addEventListener('drop',e=>{const col=e.target.closest('.col');if(!col||!dragId)return;e.preventDefault();col.classList.remove('over');const p=people.get(dragId);dragId=null;if(p&&poolOf(p)!==col.dataset.pool)save({...p,pool:col.dataset.pool})});
+$('#board').addEventListener('click',e=>{const cp=e.target.closest('[data-cp]');if(cp){openPhones(cp.dataset.cp);return}const c=e.target.closest('.card');if(c)openEd(c.dataset.id)});
+
+/* storage: Google Sheet via Apps Script */
+let CFG={u:'',k:'',by:''};
+try{CFG={...CFG,...JSON.parse(localStorage.getItem('sfc-cfg')||'{}')}}catch(e){}
+(()=>{const h=new URLSearchParams(location.hash.slice(1));if(h.get('u')){CFG.u=h.get('u');CFG.k=h.get('k')||CFG.k;try{localStorage.setItem('sfc-cfg',JSON.stringify(CFG))}catch(e){}history.replaceState(null,'',location.pathname+location.search)}})();
+let pending=0;
+function apply(d){
+  if(!d||!d.ok){if(d&&d.error==='key'){status('הסיסמה לא נכונה. לחצו על "חיבור".');canWrite=false}else status('שגיאה מהגיליון.');return false}
+  canWrite=true;people=new Map();d.people.forEach(p=>people.set(p.id,p));if(d.pools&&d.pools.length)pools=d.pools;
+  if(!$('#ed').open)render();else summary();return true;
+}
+async function api(body){
+  if(!CFG.u){status('לא מחובר לגיליון. לחצו על "חיבור".');return null}
+  pending++;status('שומר…');
+  try{
+    const r=await fetch(CFG.u,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({...body,key:CFG.k,by:CFG.by})});
+    const d=await r.json();pending--;if(apply(d))status(pending?'שומר…':'נשמר בגיליון');return d;
+  }catch(e){pending--;status('השמירה נכשלה. בדקו חיבור ונסו שוב.');return null}
+}
+async function load(){
+  if(!CFG.u){status('לא מחובר לגיליון. לחצו על "חיבור".');return}
+  if(pending)return;
+  try{const r=await fetch(CFG.u+'?key='+encodeURIComponent(CFG.k)+'&t='+Date.now());const d=await r.json();if(!pending&&apply(d)&&!/שומר/.test($('#status').textContent))status('')}
+  catch(e){status('לא ניתן לטעון מהגיליון כרגע.')}
+}
+async function save(p){
+  const doc={id:p.id,name:p.name||'',phone:p.phone||'',email:p.email||'',city:p.city||'',age:p.age?+p.age:null,prof:p.prof||'',note:p.note||'',pool:p.pool||pools[0],invited:!!p.invited,attended:!!p.attended,isGroup:!!p.isGroup,order:p.order??1e9};
+  people.set(p.id,doc);render();await api({action:'upsert',person:doc});
+}
+async function remove(id){people.delete(id);render();await api({action:'delete',id})}
+async function savePools(){render();await api({action:'setPools',pools})}
+
+/* editor */
+const F=['name','phone','email','city','age','prof','note','pool'];
+function openEd(id){
+  editId=id;const p=id?people.get(id):{pool:pools[0]};
+  $('#edT').textContent=id?'עריכת איש קשר':'איש קשר חדש';
+  F.forEach(k=>$('#f_'+k).value=p[k]??'');$('#f_inv').checked=!!p.invited;$('#f_att').checked=!!p.attended;$('#f_grp').checked=!!p.isGroup;
+  $('#del').style.visibility=id?'visible':'hidden';$('#edErr').textContent='';
+  F.concat(['inv','att','grp']).forEach(k=>$('#f_'+k).disabled=!canWrite);$('#save').disabled=!canWrite;$('#del').disabled=!canWrite;
+  $('#ed').showModal();
+}
+$('#edF').addEventListener('input',()=>$('#edErr').textContent='');
+$('#edF').addEventListener('submit',e=>{
+  e.preventDefault();const v={};F.forEach(k=>v[k]=$('#f_'+k).value.trim());
+  if(!v.name){$('#edErr').textContent='נא למלא שם';return}
+  if(v.phone&&norm(v.phone).length<9){$('#edErr').textContent='מספר הטלפון נראה קצר מדי';return}
+  if(v.age&&(+v.age<0||+v.age>120)){$('#edErr').textContent='גיל לא תקין';return}
+  const old=editId?people.get(editId):{};const id=editId||('c'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  save({...old,...v,id,invited:$('#f_inv').checked,attended:$('#f_att').checked,isGroup:$('#f_grp').checked});$('#ed').close();
+});
+$('#del').addEventListener('click',()=>{if(!editId)return;if($('#del').dataset.sure!=='1'){$('#del').dataset.sure='1';$('#del').textContent='ללחוץ שוב למחיקה';return}remove(editId);$('#ed').close()});
+$('#ed').addEventListener('close',()=>{$('#del').dataset.sure='';$('#del').textContent='מחיקה'});
+document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',()=>b.closest('dialog').close()));
+$('#add').addEventListener('click',()=>openEd(null));
+$('#q').addEventListener('input',render);
+
+$('#addPool').addEventListener('click',()=>{
+  const name=($('#q').value.trim()&&false)||null;
+  const d=document.createElement('dialog');d.innerHTML=`<form method="dialog"><div class="dh"><h2>מאגר חדש</h2></div><div class="db"><label class="w">שם המאגר<input id="np" autocomplete="off"></label><div class="err" id="npE"></div></div><div class="df"><button class="btn" value="x">ביטול</button><button class="btn k" value="ok">הוספה</button></div></form>`;
+  document.body.appendChild(d);d.showModal();
+  d.querySelector('form').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value==='ok'){const v=d.querySelector('#np').value.trim();if(!v){e.preventDefault();d.querySelector('#npE').textContent='נא לכתוב שם';return}if(pools.includes(v)){e.preventDefault();d.querySelector('#npE').textContent='כבר קיים מאגר בשם הזה';return}pools.push(v);savePools()}});
+  d.addEventListener('close',()=>d.remove());
+});
+
+/* phones */
+function buildPhones(){
+  const pl=$('#p_pool').value,f=$('#p_fmt').value,onlyNot=$('#p_inv').checked;
+  const sel=[...people.values()].filter(p=>(!pl||poolOf(p)===pl)&&(!onlyNot||!p.invited));
+  const out=[...new Set(sel.map(p=>fmt(p.phone,f)).filter(Boolean))];
+  $('#p_out').value=out.join(', ');
+  const miss=sel.filter(p=>!norm(p.phone)).length;
+  $('#p_info').textContent=`${out.length} מספרים${miss?` · ל־${miss} אנשי קשר אין טלפון`:''}`;
+}
+function openPhones(pl){$('#p_pool').value=pl||'';buildPhones();$('#ph').showModal()}
+$('#phones').addEventListener('click',()=>openPhones(''));
+['p_pool','p_fmt','p_inv'].forEach(i=>$('#'+i).addEventListener('change',buildPhones));
+$('#p_copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText($('#p_out').value);$('#p_info').textContent='הועתק'}catch(e){$('#p_out').select();$('#p_info').textContent='סמנו את הטקסט והעתיקו ידנית (Ctrl+C)'}});
+
+/* excel */
+$('#xlsx').addEventListener('click',async()=>{
+  if(!window.XLSX){status('ספריית האקסל לא נטענה. רעננו את הדף.');return}
+  const H=['שם','טלפון','אימייל','עיר','גיל','תחום / מקצוע','מאגר','קבוצה/מוסד','הוזמן','הגיע','הערות'];
+  const data=list().map(p=>[p.name,fmt(p.phone,'il'),p.email,p.city,p.age||'',p.prof,poolOf(p),p.isGroup?'כן':'',p.invited?'כן':'',p.attended?'כן':'',p.note]);
+  const ws=XLSX.utils.aoa_to_sheet([H,...data]);
+  ws['!autofilter']={ref:XLSX.utils.encode_range({s:{r:0,c:0},e:{r:data.length,c:H.length-1}})};
+  ws['!cols']=[22,14,24,14,6,22,20,10,8,8,40].map(w=>({wch:w}));
+  const all=[...people.values()],ppl=all.filter(p=>!p.isGroup);
+  const S=[['סיכום','מספר'],['סה״כ אנשים',ppl.length],['קבוצות ומוסדות',all.length-ppl.length],['עם טלפון',ppl.filter(p=>norm(p.phone)).length],['הוזמנו',ppl.filter(p=>p.invited).length],['הגיעו',ppl.filter(p=>p.attended).length],[],['מאגר','מספר'],...pools.map(pl=>[pl,all.filter(p=>poolOf(p)===pl).length]),[],['עיר','מספר']];
+  const city={};ppl.forEach(p=>{const c=(p.city||'').trim()||'לא ידוע';city[c]=(city[c]||0)+1});Object.entries(city).sort((a,b)=>b[1]-a[1]).forEach(r=>S.push(r));
+  const ages=ppl.map(p=>+p.age).filter(a=>a>0);if(ages.length){S.push([],['גיל ממוצע',Math.round(ages.reduce((a,b)=>a+b,0)/ages.length)],['גיל מינימלי',Math.min(...ages)],['גיל מקסימלי',Math.max(...ages)])}
+  const ws2=XLSX.utils.aoa_to_sheet(S);ws2['!cols']=[{wch:24},{wch:10}];
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};
+  XLSX.utils.book_append_sheet(wb,ws,'אנשי קשר');XLSX.utils.book_append_sheet(wb,ws2,'סיכום');
+  const buf=XLSX.write(wb,{bookType:'xlsx',type:'array'});
+  const d=new Date(),ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  const url=URL.createObjectURL(new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
+  const a=document.createElement('a');a.href=url;a.download=`אנשי קשר ${ds}.xlsx`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+});
+
+/* connect */
+function openCn(){$('#c_url').value=CFG.u;$('#c_key').value=CFG.k;$('#c_by').value=CFG.by;$('#cnErr').textContent='';$('#cn').showModal()}
+$('#setup').addEventListener('click',openCn);
+$('#cnF').addEventListener('submit',e=>{e.preventDefault();const u=$('#c_url').value.trim();
+  if(!/^https:\/\/script\.google(usercontent)?\.com\/.+/.test(u)){$('#cnErr').textContent='הכתובת צריכה להתחיל ב־https://script.google.com';return}
+  CFG={u,k:$('#c_key').value,by:$('#c_by').value.trim()};try{localStorage.setItem('sfc-cfg',JSON.stringify(CFG))}catch(e){}
+  $('#cn').close();status('טוען…');load()});
+
+/* boot */
+render();
+if(!CFG.u){status('לא מחובר לגיליון. לחצו על "חיבור".');openCn()}else{status('טוען…');load()}
+setInterval(()=>{if(!document.hidden&&!$('#ed').open&&!$('#ph').open)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()});
+}
+</script>
+</body>
+</html>
